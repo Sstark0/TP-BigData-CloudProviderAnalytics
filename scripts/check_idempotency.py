@@ -12,8 +12,8 @@ Pasos
     2. Ejecuta el pipeline completo otra vez, SIN --clean (como una re-ejecución real).
     3. DESPUÉS: lo mismo que en 1.
     4. Compara métrica por métrica. Si algo cambió, termina con error.
-Deja el resultado en evidence/entrega2/e2_10_idempotency.json y el registro de la re-ejecución del pipeline en
-evidence/entrega2/e2_10_pipeline_rerun.json.
+Deja el resultado en evidence/final/f_idempotency.json y el registro de la re-ejecución del pipeline en
+evidence/final/f_pipeline_rerun.json.
 """
 import argparse
 import json
@@ -33,9 +33,9 @@ from src.common.schemas import CSV_COLUMNS
 from src.common.spark import get_spark
 from src.streaming.bronze_events import Paths, completed_batches, read_bronze_events
 
-SILVER_TABLES = ["usage_events", "usage_events_live", "usage_events_enriched", "org_daily_features",
+SILVER_TABLES = ["usage_events", "usage_events_live", "usage_events_enriched", "org_daily_features", "billing_monthly",
                  "customers_orgs", "resources"]
-GOLD_TABLES = ["org_daily_usage_by_service", "top_services_by_org_14d", "cost_anomaly_mart"]
+GOLD_TABLES = ["org_daily_usage_by_service", "top_services_by_org_14d", "cost_anomaly_mart", "revenue_by_org_month"]
 CASSANDRA = {"org_daily_usage_by_service": "daily_cost_usd", "top_services_by_org_14d": "cost_usd"}
 
 
@@ -54,6 +54,8 @@ def lake_snapshot() -> dict:
     snap["silver.registro_calidad"] = content_fingerprint(log)
     for r in log.groupBy("action").count().collect():
         snap[f"silver.registro_calidad.{r['action']}"] = r["count"]
+    snap["silver.registro_calidad_facturacion"] = content_fingerprint(
+        spark.read.parquet(str(QUARANTINE / "source=billing_monthly_silver")))
     for table in GOLD_TABLES:
         snap[f"gold.{table}"] = content_fingerprint(spark.read.parquet(str(GOLD / table)))
     snap["stream.s1.lotes_completos"] = len(completed_batches(Paths()))
@@ -113,8 +115,8 @@ def main() -> int:
     before = lake_snapshot()
     print("2/3 · re-ejecutando el pipeline completo (sin --clean) ...", flush=True)
     rerun = subprocess.run([sys.executable, str(REPO_ROOT / "scripts" / "run_pipeline.py"), "--operador",
-                            args.operador, "--evidencia", "e2_10_pipeline_rerun.json"], cwd=REPO_ROOT)
-    record["pipeline_rerun"] = {"codigo_salida": rerun.returncode, "registro": "evidence/entrega2/e2_10_pipeline_rerun.json"}
+                            args.operador, "--evidencia", "f_pipeline_rerun.json"], cwd=REPO_ROOT)
+    record["pipeline_rerun"] = {"codigo_salida": rerun.returncode, "registro": "evidence/final/f_pipeline_rerun.json"}
     print("3/3 · conteos y huellas DESPUÉS ...", flush=True)
     after = lake_snapshot()
 
@@ -123,9 +125,9 @@ def main() -> int:
     record.update(fin_utc=utc_now(), comparacion=rows,
                   metricas=len(rows), iguales=sum(r["igual"] for r in rows),
                   idempotente=rerun.returncode == 0 and all(r["igual"] for r in rows))
-    out = EVIDENCE_DIR / "entrega2"
+    out = EVIDENCE_DIR / "final"                       # la evidencia de la entrega 2 queda congelada en evidence/entrega2
     out.mkdir(parents=True, exist_ok=True)
-    (out / "e2_10_idempotency.json").write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out / "f_idempotency.json").write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
 
     width = max(len(r["metrica"]) for r in rows)
     for r in rows:

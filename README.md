@@ -73,7 +73,7 @@ python scripts/run_pipeline.py --clean --tests --operador "Tu nombre"
 
 - **Duración:** unos 8 minutos, 2,5 de ellos de pruebas.
 - **Qué hace:** corre las 67 pruebas, vacía las zonas derivadas y ejecuta las nueve etapas en orden (control de Landing, Bronze batch, Bronze streaming, Silver de eventos, enriquecimiento, reporte de calidad, Gold, anomalías y AstraDB). Si una etapa falla, se corta ahí.
-- **Registro:** `evidence/entrega2/e2_12_pipeline_run.json` guarda quién lo corrió, el entorno, las pruebas y los conteos de cada etapa. La salida completa queda en `datalake/_runs/pipeline/<run_id>/`.
+- **Registro:** `evidence/final/f_pipeline_run.json` guarda quién lo corrió, el entorno, las pruebas y los conteos de cada etapa. La salida completa queda en `datalake/_runs/pipeline/<run_id>/`.
 - **AstraDB:** si no hay credenciales, esa etapa se saltea (y queda registrado) y el resto corre igual. Ver el paso 4.
 
 ### 4. AstraDB (etapa de serving)
