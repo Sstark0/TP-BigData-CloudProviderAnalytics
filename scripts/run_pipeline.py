@@ -54,6 +54,7 @@ STAGES = [
     ("gold_finops", "run_gold_finops.py", [], ["g1_gold_finops"], False),
     ("revenue", "run_revenue.py", [], ["b4_silver_billing", "g4_gold_revenue"], False),
     ("support", "run_support.py", [], ["b5_silver_tickets", "g5_gold_support"], False),
+    ("genai", "run_genai.py", [], ["g6_gold_genai"], False),
     ("cost_anomalies", "run_cost_anomalies.py", [], ["g3_cost_anomalies"], False),
     ("serving_astra", "run_serving_astra.py", [], ["v1_serving_astra"], True),
 ]

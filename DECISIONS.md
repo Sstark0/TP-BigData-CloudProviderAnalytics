@@ -27,6 +27,8 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 | D-20 | Idempotencia: comparación antes/después con conteos y huella de contenido por tabla | Aceptada | 2026-11-15 |
 | D-21 | Gobierno preliminar: catálogo como código, clasificación en tres clases, linaje verificable y minimización de datos personales | Aceptada | 2026-11-15 |
 | D-22 | Facturación en Silver y mart `revenue_by_org_month`: política B, reglas de calidad y alternativas medidas | Aceptada | 2026-11-27 |
+| D-23 | Soporte en Silver y mart `tickets_by_org_date`: CSAT fuera de escala excluido del promedio, CSAT de tickets abiertos conservado, fecha de creación como día | Aceptada | 2026-11-28 |
+| D-24 | Mart de Producto `genai_tokens_by_org_date`: días v1 con tokens NULL (no medidos), costo estimado desde los eventos de uso, conciliado con Silver y con el mart FinOps | Aceptada | 2026-11-29 |
 ---
 
 ## D-01 · Entorno de ejecución
@@ -332,3 +334,39 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
   - SLA incumplido: 95 de 1.000 tickets (9,5 %).
   - Resolución promedio: 4,3 días.
   - En los últimos 30 días (02/08 al 31/08) hubo 246 tickets, 17 de ellos críticos, y 30 incumplieron el SLA. La consulta 3 de Cassandra (F-03) parte de este mart, y su diseño (por organización o global) se decide en ese paquete.
+
+## D-24 · Mart de Producto `genai_tokens_by_org_date` (entrega final, F-02c)
+- **Contexto.** La consigna pide el mart `genai_tokens_by_org_date` (grano `org_id, date`, con "tokens totales y costo estimado cuando existan", §7.3) y la consulta 5, "tokens GenAI y costo estimado por día, cuando existan" (§7.4). En Silver hay 4.158 eventos del servicio genai de 27 organizaciones:
+  - 1.026 eventos v1, del 03/07 al 17/07/2025, **sin** el campo `genai_tokens` (USD 7.394,53);
+  - 3.132 eventos v2, del 18/07 al 31/08/2025, **todos** con tokens (2.558.359 en total; USD 22.149,90).
+  Ningún evento de otro servicio trae tokens. Dos eventos v2 informan 0 tokens.
+- **Decisión.**
+  - **G6 · `gold/genai_tokens_by_org_date`**, una fila por organización y día con uso de genai (1.131 filas), desde `silver/usage_events_enriched`. Tiene:
+    - `genai_tokens`;
+    - `genai_cost_usd` en decimal exacto;
+    - la cobertura de la medición (`events`, `token_events`, `tokens_coverage`);
+    - los costos negativos marcados en Silver (`negative_cost_events`, `negative_cost_usd`);
+    - nombre, plan e industria de la organización.
+  - **"Cuando existan" = NULL, no cero.** Los 283 días de organización anteriores al 18/07 quedan en el mart con su costo y `genai_tokens` NULL, porque la ausencia del campo en v1 no significa que no hubo consumo (E1, `diseno_integrado.md`). Un 0 informado en v2 sí es una medición y queda como 0.
+  - **Costo estimado = costo de uso del servicio genai.** Es la suma de `cost_usd_increment` de sus eventos, el mismo criterio que el mart FinOps (D-16), con los costos negativos marcados incluidos. Se llama "estimado" porque sale de los eventos de uso, no de la factura.
+  - **`usage_date`** como columna de fecha (la consigna la llama `date`), igual que en el mart FinOps.
+  - **Sin partición:** 1.131 filas en un archivo de 17 KB.
+  - **Sin reglas de calidad nuevas:** las de eventos ya se aplicaron en Silver (D-15).
+  - **Conciliación:**
+    - una fila por clave;
+    - eventos, tokens y costo iguales a Silver;
+    - filas, tokens y costo iguales a las filas `service = genai` de `org_daily_usage_by_service`, porque los dos marts no pueden dar cifras distintas del mismo consumo.
+    Si algo no cierra, el proceso falla.
+  - **Integración:**
+    - etapa `genai` de `run_pipeline.py`;
+    - tabla en `check_idempotency.py`;
+    - entrada en el catálogo.
+- **Descartado.**
+  - *Costo = tokens × precio por token*: el dataset no trae tarifa, y la relación costo/tokens por evento va de −65,6 a 3.226 USD por mil tokens (mediana 4,18), así que no hay un precio implícito que se pueda usar.
+  - *Dejar afuera los días v1*: el costo genai de esas dos semanas (USD 7.394,53) desaparecería de la vista de Producto.
+  - *Tokens v1 = 0*: afirmaría un consumo nulo que nadie midió.
+  - *Usar las filas genai del mart FinOps*: daría las mismas cifras, pero sin la cobertura de la medición. Y la consulta 5 en Cassandra necesita su propia tabla de todos modos (una tabla por consulta, D-17).
+- **Consecuencias.**
+  - Del 18/07 al 31/08, el servicio genai consumió 2.558.359 tokens a un costo estimado de USD 22.149,90.
+  - En todo el período, el costo genai fue de USD 29.544,43.
+  - La consulta 5 de Cassandra (F-03) parte de este mart. La evidencia trae su referencia por organización y por día.
