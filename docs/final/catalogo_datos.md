@@ -1,6 +1,6 @@
 # Catálogo de datos (diccionario preliminar)
 
-**Generado:** 2026-11-28T06:17:09Z con `python scripts/build_catalog.py` · **No editar a mano:** las descripciones están en `src/common/catalog.py` y las cifras salen del lago.
+**Generado:** 2026-11-29T16:03:40Z con `python scripts/build_catalog.py` · **No editar a mano:** las descripciones están en `src/common/catalog.py` y las cifras salen del lago.
 
 Clasificación: **interna** (operativo, sin datos personales ni financieros por cliente) · **confidencial** (información comercial o financiera de clientes) · **personal** (identifica a una persona). Responsables: roles de `docs/entrega2/plan_trabajo.md` §1. Gobierno: [`gobierno.md`](../entrega2/gobierno.md).
 
@@ -28,6 +28,9 @@ Clasificación: **interna** (operativo, sin datos personales ni financieros por 
 | [`silver/billing_monthly`](#silverbilling_monthly) | Silver | Factura | 240 | — | confidencial | Batch y calidad |
 | [`quarantine/source=billing_monthly_silver`](#quarantinesourcebilling_monthly_silver) | Silver | Factura × regla | 473 | dt | confidencial | Batch y calidad |
 | [`gold/revenue_by_org_month`](#goldrevenue_by_org_month) | Gold | Organización × mes | 240 | — | confidencial | Gold y serving |
+| [`silver/support_tickets`](#silversupport_tickets) | Silver | Ticket | 1.000 | — | confidencial | Batch y calidad |
+| [`quarantine/source=support_tickets_silver`](#quarantinesourcesupport_tickets_silver) | Silver | Ticket × regla | 212 | dt | confidencial | Batch y calidad |
+| [`gold/tickets_by_org_date`](#goldtickets_by_org_date) | Gold | Organización × día × severidad | 984 | — | confidencial | Gold y serving |
 | [`gold/cost_anomaly_mart`](#goldcost_anomaly_mart) | Gold | Organización × día × servicio | 11.050 | usage_date | confidencial | Batch y calidad |
 | [`cassandra/cloud_analytics.org_daily_usage_by_service`](#cassandracloud_analyticsorg_daily_usage_by_service) | Serving | Organización × día × servicio | — | — | confidencial | Gold y serving |
 | [`cassandra/cloud_analytics.top_services_by_org_14d`](#cassandracloud_analyticstop_services_by_org_14d) | Serving | Organización × fin de ventana × posición | — | — | confidencial | Gold y serving |
@@ -125,7 +128,7 @@ Tickets de soporte con severidad, SLA y CSAT; tipada, una foto por carga.
 | `severity` | string | alta, media o revisar (en anomalías); severidad del ticket (en soporte) |  |
 | `created_at` | date | Fecha de creación |  |
 | `resolved_at` | date | Fecha de resolución del ticket |  |
-| `csat` | double | Satisfacción del cliente con la resolución |  |
+| `csat` | double | Satisfacción del cliente (1 a 5); en Silver y Gold, NULL si llegó fuera de escala |  |
 | `sla_breached` | boolean | El ticket incumplió el SLA |  |
 | `source_file` | string | Archivo de Landing del que vino la fila (linaje hasta el origen) | linaje |
 | `arrival_ts` | timestamp | Fecha de modificación del archivo en Landing: cuándo llegó el dato | linaje |
@@ -316,7 +319,7 @@ Registro de calidad: cada regla aplicada, con acción, motivo y registro origina
 | `rule_id` | string | Regla de calidad que aplicó |  |
 | `action` | string | Acción de la regla: rechazado, descartado, corregido o marcado |  |
 | `reason` | string | Motivo legible |  |
-| `record_key` | string | Clave del registro (event_id, o ∅ si no tiene) |  |
+| `record_key` | string | Clave del registro (event_id, invoice_id o ticket_id según la fuente; ∅ si no tiene) |  |
 | `raw_record` | string | Registro original, como llegó, en JSON |  |
 | `dt` | date | Día de carga en Bronze del registro (partición) |  |
 | `source_file` | string | Archivo de Landing del que vino la fila (linaje hasta el origen) | linaje |
@@ -560,7 +563,7 @@ Registro de calidad de facturación: reglas aplicadas, acción, motivo y factura
 | `rule_id` | string | Regla de calidad que aplicó |  |
 | `action` | string | Acción de la regla: rechazado, descartado, corregido o marcado |  |
 | `reason` | string | Motivo legible |  |
-| `record_key` | string | Clave del registro (event_id, o ∅ si no tiene) |  |
+| `record_key` | string | Clave del registro (event_id, invoice_id o ticket_id según la fuente; ∅ si no tiene) |  |
 | `raw_record` | string | Registro original, como llegó, en JSON |  |
 | `dt` | date | Día de carga en Bronze del registro (partición) |  |
 | `source_file` | string | Archivo de Landing del que vino la fila (linaje hasta el origen) | linaje |
@@ -597,6 +600,86 @@ Mart FinOps de revenue mensual en USD, con créditos, impuestos, FX aplicado y b
 | `org_name` | string | Nombre de la organización |  |
 | `plan_tier` | string | Plan contratado (free, standard, pro, enterprise) |  |
 | `industry` | string | Industria de la organización |  |
+| `gold_processed_ts` | timestamp | Momento en que la fila se escribió en Gold | linaje |
+| `gold_run_id` | string | Ejecución de Gold que escribió la fila | linaje |
+
+## silver/support_tickets
+
+Tickets con estado, días de resolución, SLA, CSAT apto para promediar y banderas de calidad.
+
+- **Grano:** Ticket · **Clave:** `ticket_id` · **Decisión:** D-23
+- **Proceso:** B5 · run_support.py · **Origen:** `bronze/support_tickets`
+- **Clasificación:** confidencial · **Responsable:** Batch y calidad (Stephanie Amairany Castillo Avendaño)
+- **Física:** 1.000 filas · 1 archivo · 22 KB · partición: —
+
+| Columna | Tipo | Descripción | Nota |
+|---|---|---|---|
+| `ticket_id` | string | Identificador del ticket de soporte |  |
+| `org_id` | string | Identificador de la organización cliente |  |
+| `category` | string | Categoría del ticket |  |
+| `severity` | string | alta, media o revisar (en anomalías); severidad del ticket (en soporte) |  |
+| `created_at` | date | Fecha de creación |  |
+| `resolved_at` | date | Fecha de resolución del ticket |  |
+| `is_resolved` | boolean | El ticket tiene fecha de resolución |  |
+| `resolution_days` | int | Días entre creación y resolución (NULL si sigue abierto) |  |
+| `sla_breached` | boolean | El ticket incumplió el SLA |  |
+| `csat_original` | double | CSAT tal como llegó, aunque esté fuera de la escala 1 a 5 |  |
+| `csat` | double | Satisfacción del cliente (1 a 5); en Silver y Gold, NULL si llegó fuera de escala |  |
+| `csat_out_of_range` | boolean | El CSAT original estaba fuera de 1 a 5 y se excluyó del promedio |  |
+| `csat_without_resolution` | boolean | Hay CSAT en un ticket sin resolver (se conserva en el promedio) |  |
+| `source_file` | string | Archivo de Landing del que vino la fila (linaje hasta el origen) | linaje |
+| `bronze_ingest_date` | date | Foto de Bronze de la que salió la fila | linaje |
+| `silver_processed_ts` | timestamp | Momento en que la fila se escribió en Silver | linaje |
+| `silver_run_id` | string | Ejecución de Silver que escribió la fila | linaje |
+
+## quarantine/source=support_tickets_silver
+
+Registro de calidad de soporte: reglas aplicadas, acción, motivo y ticket original.
+
+- **Grano:** Ticket × regla · **Clave:** `record_key, rule_id` · **Decisión:** D-23
+- **Proceso:** B5 · run_support.py · **Origen:** `bronze/support_tickets`
+- **Clasificación:** confidencial · **Responsable:** Batch y calidad (Stephanie Amairany Castillo Avendaño)
+- **Física:** 212 filas · 1 archivo · 13 KB · partición: dt
+
+| Columna | Tipo | Descripción | Nota |
+|---|---|---|---|
+| `source` | string | Fuente del registro |  |
+| `rule_id` | string | Regla de calidad que aplicó |  |
+| `action` | string | Acción de la regla: rechazado, descartado, corregido o marcado |  |
+| `reason` | string | Motivo legible |  |
+| `record_key` | string | Clave del registro (event_id, invoice_id o ticket_id según la fuente; ∅ si no tiene) |  |
+| `raw_record` | string | Registro original, como llegó, en JSON |  |
+| `dt` | date | Día de carga en Bronze del registro (partición) |  |
+| `source_file` | string | Archivo de Landing del que vino la fila (linaje hasta el origen) | linaje |
+| `silver_processed_ts` | timestamp | Momento en que la fila se escribió en Silver | linaje |
+| `run_id` | string | Ejecución que escribió la fila; su registro está en datalake/_runs/<proceso>/<run_id>.json | linaje |
+
+## gold/tickets_by_org_date
+
+Mart de Soporte: conteos, tasa de SLA incumplido, CSAT promedio y días de resolución.
+
+- **Grano:** Organización × día × severidad · **Clave:** `org_id, ticket_date, severity` · **Decisión:** D-23
+- **Proceso:** G5 · run_support.py · **Origen:** `silver/support_tickets`, `silver/customers_orgs`
+- **Clasificación:** confidencial · **Responsable:** Gold y serving (Tomas Lautaro Reymundo)
+- **Física:** 984 filas · 1 archivo · 13 KB · partición: —
+
+| Columna | Tipo | Descripción | Nota |
+|---|---|---|---|
+| `org_id` | string | Identificador de la organización cliente |  |
+| `ticket_date` | date | Día de creación de los tickets (columna date del diseño de la consigna) |  |
+| `severity` | string | alta, media o revisar (en anomalías); severidad del ticket (en soporte) |  |
+| `tickets` | bigint | Cantidad de tickets |  |
+| `tickets_resolved` | bigint | Tickets con fecha de resolución |  |
+| `tickets_open` | bigint | Tickets sin resolver |  |
+| `tickets_sla_breached` | bigint | Tickets que incumplieron el SLA |  |
+| `sla_breach_rate` | double | Tickets que incumplieron el SLA / tickets |  |
+| `csat_avg` | double | Promedio de CSAT válido (1 a 5) |  |
+| `csat_responses` | bigint | CSAT válidos que entran en el promedio |  |
+| `avg_resolution_days` | double | Promedio de días de resolución de los tickets resueltos |  |
+| `csat_excluded` | bigint | CSAT fuera de escala, excluidos del promedio |  |
+| `csat_open_responses` | bigint | CSAT de tickets sin resolver, incluidos en el promedio |  |
+| `org_name` | string | Nombre de la organización |  |
+| `plan_tier` | string | Plan contratado (free, standard, pro, enterprise) |  |
 | `gold_processed_ts` | timestamp | Momento en que la fila se escribió en Gold | linaje |
 | `gold_run_id` | string | Ejecución de Gold que escribió la fila | linaje |
 

@@ -34,8 +34,9 @@ from src.common.spark import get_spark
 from src.streaming.bronze_events import Paths, completed_batches, read_bronze_events
 
 SILVER_TABLES = ["usage_events", "usage_events_live", "usage_events_enriched", "org_daily_features", "billing_monthly",
-                 "customers_orgs", "resources"]
-GOLD_TABLES = ["org_daily_usage_by_service", "top_services_by_org_14d", "cost_anomaly_mart", "revenue_by_org_month"]
+                 "support_tickets", "customers_orgs", "resources"]
+GOLD_TABLES = ["org_daily_usage_by_service", "top_services_by_org_14d", "cost_anomaly_mart", "revenue_by_org_month",
+              "tickets_by_org_date"]
 CASSANDRA = {"org_daily_usage_by_service": "daily_cost_usd", "top_services_by_org_14d": "cost_usd"}
 
 
@@ -56,6 +57,8 @@ def lake_snapshot() -> dict:
         snap[f"silver.registro_calidad.{r['action']}"] = r["count"]
     snap["silver.registro_calidad_facturacion"] = content_fingerprint(
         spark.read.parquet(str(QUARANTINE / "source=billing_monthly_silver")))
+    snap["silver.registro_calidad_soporte"] = content_fingerprint(
+        spark.read.parquet(str(QUARANTINE / "source=support_tickets_silver")))
     for table in GOLD_TABLES:
         snap[f"gold.{table}"] = content_fingerprint(spark.read.parquet(str(GOLD / table)))
     snap["stream.s1.lotes_completos"] = len(completed_batches(Paths()))
