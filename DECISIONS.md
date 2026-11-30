@@ -30,6 +30,7 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 | D-23 | Soporte en Silver y mart `tickets_by_org_date`: CSAT fuera de escala excluido del promedio, CSAT de tickets abiertos conservado, fecha de creación como día | Aceptada | 2026-11-28 |
 | D-24 | Mart de Producto `genai_tokens_by_org_date`: días v1 con tokens NULL (no medidos), costo estimado desde los eventos de uso, conciliado con Silver y con el mart FinOps | Aceptada | 2026-11-29 |
 | D-25 | Consultas 3, 4 y 5 en Cassandra: vistas por alcance (`scope` = total u organización) calculadas en Spark, una tabla por consulta | Aceptada | 2026-11-29 |
+| D-26 | Normalización de servicios y regiones en Silver (minúsculas y sin espacios) con verificación de dominio en cada ejecución; sin mapeo de variantes porque no aparece ninguna | Aceptada | 2026-11-30 |
 ---
 
 ## D-01 · Entorno de ejecución
@@ -408,3 +409,32 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
   - Consulta 4: revenue de USD 60.492,83 en junio, 54.037,58 en julio y 49.762,65 en agosto (total 164.293,06, política B).
   - Consulta 5: 60 días, 45 de ellos con tokens medidos.
   - Las capturas del CQL Console van en `evidence/final/capturas/`.
+
+## D-26 · Normalización de servicios y regiones (entrega final, F-06)
+- **Contexto.** La consigna pide, en Silver, "normalización de números, fechas, regiones y servicios" (§4.4). `service` y `region` son claves de agrupación y de cruce: el mart FinOps agrupa por servicio, las consultas 1 y 2 filtran por él, y los eventos se cruzan con `resources`. Una variante de escritura ("Compute", " us-east") partiría una categoría en dos filas sin que nada falle.
+  Medido sobre el lago:
+  - eventos: 43.200, con 6 servicios y 7 regiones;
+  - `resources`: 400, con los mismos 6 servicios y las mismas 7 regiones;
+  - `customers_orgs`: 80, con 7 valores de `hq_region`.
+  Todos los valores están en minúsculas y sin espacios, en Landing, en Bronze y en Silver. Los 6 servicios son los que nombra la consigna (§3), que no enumera las regiones. Cada uno de los 43.200 eventos tiene el mismo servicio y la misma región que su recurso.
+- **Decisión.**
+  - **`code()`** (`src/common/normalize.py`): minúsculas y sin espacios en los extremos. Se aplica al escribir Silver:
+    - `service` y `region` de los eventos, en el batch (B2) y en el stream (S2);
+    - `service` y `region` de `resources`;
+    - `hq_region` de `customers_orgs`.
+    Bronze conserva el valor original, así que cualquier normalización se puede rastrear.
+  - **Dominio explícito:** `SERVICES` (los 6 de la consigna) y `REGIONS` (las 7 del dataset).
+  - **Verificación en cada ejecución:** etapa `normalization` de `run_pipeline.py` (`scripts/check_normalization.py`). Compara Bronze con Silver por columna y cuenta:
+    - las variantes que `code()` cambió;
+    - los valores fuera del dominio;
+    - los eventos cuyo servicio o región no coinciden con los de su recurso.
+    Si hay valores fuera del dominio o eventos que no coinciden, la etapa falla y el pipeline se detiene antes de Gold. La evidencia queda en `evidence/final/f06_normalizacion.json`.
+  - **Sin tabla de mapeo de variantes:** no aparece ninguna. Si apareciera una que `code()` no resuelve (por ejemplo, "us-east-1"), la verificación la muestra fuera del dominio y el mapeo se agrega en `normalize.py`, con la medición que lo justifique.
+- **Descartado.**
+  - *Una tabla de mapeo "por las dudas"* ("US East" → "us-east", etc.): serían reglas para datos que no existen, y no se podría mostrar que funcionan sobre el dataset.
+  - *Mandar a cuarentena los eventos con un servicio desconocido*: hoy no hay ninguno, y frenar el pipeline hace visible el problema sin descartar costos en silencio.
+  - *Normalizar en Bronze*: Bronze guarda los valores tal como llegaron de Landing (solo tipados), y es la referencia para ver qué cambió Silver.
+- **Consecuencias.**
+  - Hoy `code()` no cambia ningún valor: 0 variantes y 0 valores fuera del dominio. Silver, Gold y Cassandra quedan iguales.
+  - El pipeline gana una etapa de unos 20 segundos.
+  - Las pruebas de este paquete verifican la normalización en las cuatro rutas que escriben estos códigos en Silver (batch, stream, `resources` y organizaciones). También verifican que la comprobación detecte una variante y un valor fuera del dominio.

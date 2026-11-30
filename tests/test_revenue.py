@@ -12,7 +12,7 @@ from pathlib import Path
 from src.batch.silver_billing import apply_rules, build_billing, conform
 from src.common.runlog import RunLog
 from src.common.spark import get_spark
-from src.gold.revenue import build_revenue, revenue_by_org_month
+from src.gold.revenue import build_revenue, policy_impact, revenue_by_org_month
 
 BRONZE = ("invoice_id string, org_id string, month date, subtotal decimal(12,2), credits decimal(12,2), "
           "taxes decimal(12,2), currency string, exchange_rate_to_usd decimal(12,6), source_file string, "
@@ -74,6 +74,39 @@ class RevenueTests(unittest.TestCase):
         rules = {r.invoice_id: r._rule for r in checked.collect()}
         self.assertEqual(rules, {"ok": None, "cur": "currency_unknown", "fx": "fx_invalid", None: "key_null",
                                  "amt": "amount_null"})
+
+    def test_original_and_usd_amounts_of_each_component(self):
+        r = self.conformed([inv("e", cur="EUR", fx="1.100000")])["e"]
+        self.assertEqual((r.invoice_id, r.currency, r.fx_reported, r.fx_applied),
+                         ("e", "EUR", Decimal("1.1"), Decimal("1.1")))
+        self.assertEqual((r.subtotal_original, r.taxes_original, r.revenue_original),
+                         (Decimal("100.00"), Decimal("21.00"), Decimal("111.00")))     # en la moneda de la factura
+        self.assertEqual((r.subtotal_usd, r.credits_usd, r.taxes_usd, r.revenue_usd),
+                         (Decimal("110"), Decimal("11"), Decimal("23.1"), Decimal("122.1")))
+        self.assertEqual(r.revenue_usd, r.subtotal_usd - r.credits_usd + r.taxes_usd)  # cada componente se convierte
+
+    def test_first_failing_rule_is_the_one_recorded(self):
+        checked = apply_rules(self.spark.createDataFrame([inv(None, cur="BRL", tax=None)], BRONZE)).collect()
+        self.assertEqual(checked[0]._rule, "key_null")                               # el orden de REJECT_RULES
+
+    def test_policy_impact_totals_the_three_fx_policies(self):
+        checked = apply_rules(self.spark.createDataFrame([inv("u", fx="0.900000"), inv("e", cur="EUR", fx="1.100000")],
+                                                         BRONZE))
+        self.assertEqual(policy_impact(conform(checked, "t")),                      # 111 por factura
+                         {"A_tasa_informada": "222.00", "B_tasa_informada_usd_1 (aplicada)": "233.10",
+                          "C_sin_conversion": "222.00"})
+
+    def test_mart_adds_each_component_and_keeps_currency_and_fx(self):
+        billing = conform(apply_rules(self.spark.createDataFrame(
+            [inv("a", cur="EUR", fx="1.100000"), inv("b", cur="EUR", fx="1.100000", sub="50.00", cred="0.00",
+                                                     tax="10.50")], BRONZE)), "t")
+        orgs = self.spark.createDataFrame([("org_1", "Uno", "pro", "Retail")],
+                                          "org_id string, org_name string, plan_tier string, industry string")
+        r = revenue_by_org_month(billing, orgs, "t").collect()[0]
+        self.assertEqual((r.currency, r.fx_reported, r.fx_applied, r.plan_tier, r.industry),
+                         ("EUR", Decimal("1.1"), Decimal("1.1"), "pro", "Retail"))
+        self.assertEqual((r.subtotal_usd, r.credits_usd, r.taxes_usd, r.revenue_usd, r.revenue_usd_no_fx),
+                         (Decimal("165"), Decimal("11"), Decimal("34.65"), Decimal("188.65"), Decimal("171.5")))
 
     def test_build_reconciles_and_logs_each_rule(self):
         bronze = self.tmp / "bronze" / "billing_monthly" / f"ingest_date={LOAD}"

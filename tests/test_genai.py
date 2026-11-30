@@ -48,6 +48,8 @@ class GenaiTests(unittest.TestCase):
              ev("d", org="org_2")]), "t").collect()
         got = {r.org_id: r for r in rows}
         self.assertEqual(len(rows), 2)                                             # compute no entra
+        self.assertEqual((got["org_1"].org_id, got["org_1"].usage_date, got["org_1"].org_name, got["org_1"].plan_tier,
+                          got["org_1"].industry), ("org_1", V2, "Org Uno", "pro", "Retail"))
         self.assertEqual((got["org_1"].genai_tokens, got["org_1"].genai_cost_usd, got["org_1"].events),
                          (350, Decimal("3.500000"), 2))
 
