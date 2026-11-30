@@ -15,7 +15,14 @@ Carga desde Spark
 
     En Cassandra un INSERT con la misma clave primaria reemplaza la fila (upsert): re-cargar no duplica.
     Una clave puede desaparecer de Gold (por ejemplo, tras corregir un dato). Esa fila quedaría huérfana en Cassandra. 
-    `prune_stale` compara las claves de cada organización con las de Gold y borra las que sobran.
+    `prune_stale` compara las claves de cada partición con las de Gold y borra las que sobran.
+
+    Los valores nulos se escriben como NULL (no se omiten): así una re-carga pisa un valor que dejó de existir en Gold.
+    En Cassandra cada NULL escrito es una marca de borrado (tombstone); con unos cientos de filas no pesa.
+
+Tablas
+    La primera columna de "key" es la clave de partición: org_id en las consultas 1 y 2, scope en las 3 a 5
+    ('all' o un org_id, D-25). "gold" es la tabla de Gold de origen y "measure" la cifra que se concilia por partición.
 """
 import os
 import re
@@ -25,9 +32,11 @@ from pyspark.sql import DataFrame
 
 KEYSPACE = os.getenv("ASTRA_DB_KEYSPACE", "cloud_analytics")
 
-# Tabla de Cassandra → (tabla de Gold, columnas de la clave primaria, columnas que se cargan)
+# Tabla de Cassandra → tabla de Gold de origen, clave primaria (partición primero), columnas que se cargan y
+# medida que se concilia contra Gold.
 TABLES = {
     "org_daily_usage_by_service": {
+        "gold": "org_daily_usage_by_service", "measure": "daily_cost_usd",
         "key": ["org_id", "usage_date", "service"],
         "columns": ["org_id", "usage_date", "service", "org_name", "plan_tier", "industry", "daily_cost_usd",
                     "requests", "cpu_hours", "storage_gb_hours", "genai_tokens", "carbon_kg", "events",
@@ -35,13 +44,33 @@ TABLES = {
                     "late_events", "carbon_coverage", "gold_run_id"],
     },
     "top_services_by_org_14d": {
+        "gold": "top_services_by_org_14d", "measure": "cost_usd",
         "key": ["org_id", "window_end_date", "cost_rank"],
         "columns": ["org_id", "window_end_date", "cost_rank", "service", "cost_usd", "requests", "days_with_usage",
                     "window_days", "window_complete", "gold_run_id"],
     },
+    "support_daily_by_scope": {
+        "gold": "support_daily_by_scope", "measure": "tickets",
+        "key": ["scope", "ticket_date"],
+        "columns": ["scope", "ticket_date", "scope_name", "tickets", "critical_tickets", "tickets_sla_breached",
+                    "critical_sla_breached", "sla_breach_rate", "critical_sla_breach_rate", "gold_run_id"],
+    },
+    "revenue_by_scope_month": {
+        "gold": "revenue_by_scope_month", "measure": "revenue_usd",
+        "key": ["scope", "month"],
+        "columns": ["scope", "month", "scope_name", "invoices", "organizations", "subtotal_usd", "credits_usd",
+                    "taxes_usd", "revenue_usd", "gold_run_id"],
+    },
+    "genai_daily_by_scope": {
+        "gold": "genai_daily_by_scope", "measure": "genai_cost_usd",
+        "key": ["scope", "usage_date"],
+        "columns": ["scope", "usage_date", "scope_name", "genai_tokens", "genai_cost_usd", "organizations", "events",
+                    "token_events", "tokens_coverage", "gold_run_id"],
+    },
 }
 INT_COLUMNS = {"events", "resources_active", "negative_cost_events", "unit_inferred_events", "late_events",
-               "cost_rank", "days_with_usage", "window_days"}
+               "cost_rank", "days_with_usage", "window_days", "tickets", "critical_tickets", "tickets_sla_breached",
+               "critical_sla_breached", "invoices", "organizations", "token_events"}
 
 
 class AstraSettings:
@@ -168,39 +197,45 @@ def _norm(value):
     return value
 
 
-def keys_in_cassandra(session, table: str, org_id: str, keyspace: str = KEYSPACE) -> list:
-    """Claves de una organización tal como las devuelve Cassandra (sirven para el DELETE)."""
+def partition_key(table: str) -> str:
+    return TABLES[table]["key"][0]
+
+
+def keys_in_cassandra(session, table: str, partition: str, keyspace: str = KEYSPACE) -> list:
+    """Claves de una partición tal como las devuelve Cassandra (sirven para el DELETE)."""
     key = TABLES[table]["key"]
-    rows = session.execute(f"SELECT {', '.join(key)} FROM {keyspace}.{table} WHERE org_id = %s", (org_id,))
+    rows = session.execute(f"SELECT {', '.join(key)} FROM {keyspace}.{table} WHERE {key[0]} = %s", (partition,))
     return [tuple(getattr(r, k) for k in key) for r in rows]
 
 
 def prune_stale(session, gold: DataFrame, table: str, keyspace: str = KEYSPACE) -> int:
-    """Borra de Cassandra las filas cuya clave ya no está en Gold. Recorre organización por organización."""
+    """Borra de Cassandra las filas cuya clave ya no está en Gold. Recorre partición por partición."""
     key = TABLES[table]["key"]
     expected = {}
     for r in gold.select(*key).collect():
         expected.setdefault(r[0], set()).add(tuple(_norm(v) for v in r))
-    orgs = set(expected) | _orgs_in_cassandra(session, table, keyspace)
+    partitions = set(expected) | _partitions_in_cassandra(session, table, keyspace)
     delete = session.prepare(f"DELETE FROM {keyspace}.{table} WHERE " + " AND ".join(f"{k} = ?" for k in key))
-    stale = [k for org in sorted(orgs) for k in keys_in_cassandra(session, table, org, keyspace)
-             if tuple(_norm(v) for v in k) not in expected.get(org, set())]
+    stale = [k for p in sorted(partitions) for k in keys_in_cassandra(session, table, p, keyspace)
+             if tuple(_norm(v) for v in k) not in expected.get(p, set())]
     return execute_many(session, delete, stale)
 
 
-def _orgs_in_cassandra(session, table: str, keyspace: str) -> set:
-    """Organizaciones (claves de partición) presentes en la tabla. SELECT DISTINCT sobre la clave de partición
-    es la única forma eficiente de listar particiones en Cassandra."""
-    return {r.org_id for r in session.execute(f"SELECT DISTINCT org_id FROM {keyspace}.{table}")}
+def _partitions_in_cassandra(session, table: str, keyspace: str) -> set:
+    """Claves de partición presentes en la tabla. SELECT DISTINCT sobre la clave de partición es la única forma
+    eficiente de listar particiones en Cassandra."""
+    column = partition_key(table)
+    return {getattr(r, column) for r in session.execute(f"SELECT DISTINCT {column} FROM {keyspace}.{table}")}
 
 
-def partition_totals(session, table: str, org_ids, measure: str, keyspace: str = KEYSPACE) -> dict:
-    """COUNT(*) y SUM(measure) por organización (agregar dentro de una partición es barato en Cassandra)."""
-    query = session.prepare(f"SELECT COUNT(*) AS n, SUM({measure}) AS total FROM {keyspace}.{table} WHERE org_id = ?")
+def partition_totals(session, table: str, partitions, measure: str, keyspace: str = KEYSPACE) -> dict:
+    """COUNT(*) y SUM(measure) por partición (agregar dentro de una partición es barato en Cassandra)."""
+    query = session.prepare(f"SELECT COUNT(*) AS n, SUM({measure}) AS total FROM {keyspace}.{table} "
+                            f"WHERE {partition_key(table)} = ?")
     out = {}
-    for org in org_ids:
-        row = session.execute(query, (org,)).one()
-        out[org] = (int(row.n), row.total)
+    for p in partitions:
+        row = session.execute(query, (p,)).one()
+        out[p] = (int(row.n), row.total)
     return out
 
 

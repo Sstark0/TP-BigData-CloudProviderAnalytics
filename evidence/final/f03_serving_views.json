@@ -1,0 +1,884 @@
+{
+  "run_id": "20261130T015409Z-916b3c42",
+  "counts": {
+    "support_daily_by_scope.filas": 1059,
+    "support_daily_by_scope.claves_distintas": 1059,
+    "support_daily_by_scope.gold.tickets": 1000,
+    "support_daily_by_scope.all.tickets": 1000,
+    "support_daily_by_scope.orgs.tickets": 1000,
+    "support_daily_by_scope.gold.tickets_sla_breached": 95,
+    "support_daily_by_scope.all.tickets_sla_breached": 95,
+    "support_daily_by_scope.orgs.tickets_sla_breached": 95,
+    "revenue_by_scope_month.filas": 243,
+    "revenue_by_scope_month.claves_distintas": 243,
+    "revenue_by_scope_month.gold.invoices": 240,
+    "revenue_by_scope_month.all.invoices": 240,
+    "revenue_by_scope_month.orgs.invoices": 240,
+    "revenue_by_scope_month.gold.revenue_usd_micro": 164293062235,
+    "revenue_by_scope_month.all.revenue_usd_micro": 164293062235,
+    "revenue_by_scope_month.orgs.revenue_usd_micro": 164293062235,
+    "genai_daily_by_scope.filas": 1191,
+    "genai_daily_by_scope.claves_distintas": 1191,
+    "genai_daily_by_scope.gold.events": 4158,
+    "genai_daily_by_scope.all.events": 4158,
+    "genai_daily_by_scope.orgs.events": 4158,
+    "genai_daily_by_scope.gold.genai_tokens": 2558359,
+    "genai_daily_by_scope.all.genai_tokens": 2558359,
+    "genai_daily_by_scope.orgs.genai_tokens": 2558359,
+    "genai_daily_by_scope.gold.genai_cost_usd_micro": 29544427300,
+    "genai_daily_by_scope.all.genai_cost_usd_micro": 29544427300,
+    "genai_daily_by_scope.orgs.genai_cost_usd_micro": 29544427300
+  },
+  "balances": [
+    {
+      "check": "support_daily_by_scope.filas = support_daily_by_scope.claves_distintas",
+      "left": 1059,
+      "right": 1059,
+      "ok": true
+    },
+    {
+      "check": "support_daily_by_scope.gold.tickets = support_daily_by_scope.all.tickets",
+      "left": 1000,
+      "right": 1000,
+      "ok": true
+    },
+    {
+      "check": "support_daily_by_scope.gold.tickets = support_daily_by_scope.orgs.tickets",
+      "left": 1000,
+      "right": 1000,
+      "ok": true
+    },
+    {
+      "check": "support_daily_by_scope.gold.tickets_sla_breached = support_daily_by_scope.all.tickets_sla_breached",
+      "left": 95,
+      "right": 95,
+      "ok": true
+    },
+    {
+      "check": "support_daily_by_scope.gold.tickets_sla_breached = support_daily_by_scope.orgs.tickets_sla_breached",
+      "left": 95,
+      "right": 95,
+      "ok": true
+    },
+    {
+      "check": "revenue_by_scope_month.filas = revenue_by_scope_month.claves_distintas",
+      "left": 243,
+      "right": 243,
+      "ok": true
+    },
+    {
+      "check": "revenue_by_scope_month.gold.invoices = revenue_by_scope_month.all.invoices",
+      "left": 240,
+      "right": 240,
+      "ok": true
+    },
+    {
+      "check": "revenue_by_scope_month.gold.invoices = revenue_by_scope_month.orgs.invoices",
+      "left": 240,
+      "right": 240,
+      "ok": true
+    },
+    {
+      "check": "revenue_by_scope_month.gold.revenue_usd_micro = revenue_by_scope_month.all.revenue_usd_micro",
+      "left": 164293062235,
+      "right": 164293062235,
+      "ok": true
+    },
+    {
+      "check": "revenue_by_scope_month.gold.revenue_usd_micro = revenue_by_scope_month.orgs.revenue_usd_micro",
+      "left": 164293062235,
+      "right": 164293062235,
+      "ok": true
+    },
+    {
+      "check": "genai_daily_by_scope.filas = genai_daily_by_scope.claves_distintas",
+      "left": 1191,
+      "right": 1191,
+      "ok": true
+    },
+    {
+      "check": "genai_daily_by_scope.gold.events = genai_daily_by_scope.all.events",
+      "left": 4158,
+      "right": 4158,
+      "ok": true
+    },
+    {
+      "check": "genai_daily_by_scope.gold.events = genai_daily_by_scope.orgs.events",
+      "left": 4158,
+      "right": 4158,
+      "ok": true
+    },
+    {
+      "check": "genai_daily_by_scope.gold.genai_tokens = genai_daily_by_scope.all.genai_tokens",
+      "left": 2558359,
+      "right": 2558359,
+      "ok": true
+    },
+    {
+      "check": "genai_daily_by_scope.gold.genai_tokens = genai_daily_by_scope.orgs.genai_tokens",
+      "left": 2558359,
+      "right": 2558359,
+      "ok": true
+    },
+    {
+      "check": "genai_daily_by_scope.gold.genai_cost_usd_micro = genai_daily_by_scope.all.genai_cost_usd_micro",
+      "left": 29544427300,
+      "right": 29544427300,
+      "ok": true
+    },
+    {
+      "check": "genai_daily_by_scope.gold.genai_cost_usd_micro = genai_daily_by_scope.orgs.genai_cost_usd_micro",
+      "left": 29544427300,
+      "right": 29544427300,
+      "ok": true
+    }
+  ],
+  "tablas": {
+    "support_daily_by_scope": {
+      "path": "gold/support_daily_by_scope",
+      "parquet_files": 1,
+      "bytes": 8645,
+      "esquema": [
+        "scope: string",
+        "ticket_date: date",
+        "scope_name: string",
+        "tickets: bigint",
+        "critical_tickets: bigint",
+        "tickets_sla_breached: bigint",
+        "critical_sla_breached: bigint",
+        "sla_breach_rate: double",
+        "critical_sla_breach_rate: double",
+        "gold_processed_ts: timestamp",
+        "gold_run_id: string"
+      ]
+    },
+    "revenue_by_scope_month": {
+      "path": "gold/revenue_by_scope_month",
+      "parquet_files": 1,
+      "bytes": 11047,
+      "esquema": [
+        "scope: string",
+        "month: date",
+        "scope_name: string",
+        "invoices: bigint",
+        "organizations: bigint",
+        "subtotal_usd: decimal(18,6)",
+        "credits_usd: decimal(18,6)",
+        "taxes_usd: decimal(18,6)",
+        "revenue_usd: decimal(18,6)",
+        "gold_processed_ts: timestamp",
+        "gold_run_id: string"
+      ]
+    },
+    "genai_daily_by_scope": {
+      "path": "gold/genai_daily_by_scope",
+      "parquet_files": 1,
+      "bytes": 16929,
+      "esquema": [
+        "scope: string",
+        "usage_date: date",
+        "scope_name: string",
+        "genai_tokens: bigint",
+        "genai_cost_usd: decimal(18,6)",
+        "organizations: bigint",
+        "events: bigint",
+        "token_events: bigint",
+        "tokens_coverage: double",
+        "gold_processed_ts: timestamp",
+        "gold_run_id: string"
+      ]
+    }
+  },
+  "consultas_de_referencia": {
+    "q3_tickets_criticos_y_sla_ultimos_30_dias": [
+      {
+        "ticket_date": "2025-08-31",
+        "critical_tickets": 1,
+        "tickets": 9,
+        "tickets_sla_breached": 2,
+        "sla_breach_rate": 0.2222,
+        "critical_sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-30",
+        "critical_tickets": 0,
+        "tickets": 8,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.125,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-29",
+        "critical_tickets": 0,
+        "tickets": 5,
+        "tickets_sla_breached": 3,
+        "sla_breach_rate": 0.6,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-28",
+        "critical_tickets": 1,
+        "tickets": 8,
+        "tickets_sla_breached": 0,
+        "sla_breach_rate": 0.0,
+        "critical_sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-27",
+        "critical_tickets": 1,
+        "tickets": 5,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.2,
+        "critical_sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-26",
+        "critical_tickets": 0,
+        "tickets": 11,
+        "tickets_sla_breached": 0,
+        "sla_breach_rate": 0.0,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-25",
+        "critical_tickets": 0,
+        "tickets": 11,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.0909,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-24",
+        "critical_tickets": 1,
+        "tickets": 9,
+        "tickets_sla_breached": 2,
+        "sla_breach_rate": 0.2222,
+        "critical_sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-23",
+        "critical_tickets": 1,
+        "tickets": 9,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.1111,
+        "critical_sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-22",
+        "critical_tickets": 0,
+        "tickets": 4,
+        "tickets_sla_breached": 0,
+        "sla_breach_rate": 0.0,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-21",
+        "critical_tickets": 0,
+        "tickets": 10,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.1,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-20",
+        "critical_tickets": 2,
+        "tickets": 7,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.1429,
+        "critical_sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-19",
+        "critical_tickets": 0,
+        "tickets": 8,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.125,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-18",
+        "critical_tickets": 0,
+        "tickets": 8,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.125,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-17",
+        "critical_tickets": 1,
+        "tickets": 6,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.1667,
+        "critical_sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-16",
+        "critical_tickets": 0,
+        "tickets": 7,
+        "tickets_sla_breached": 0,
+        "sla_breach_rate": 0.0,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-15",
+        "critical_tickets": 1,
+        "tickets": 11,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.0909,
+        "critical_sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-14",
+        "critical_tickets": 0,
+        "tickets": 9,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.1111,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-13",
+        "critical_tickets": 0,
+        "tickets": 10,
+        "tickets_sla_breached": 2,
+        "sla_breach_rate": 0.2,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-12",
+        "critical_tickets": 1,
+        "tickets": 8,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.125,
+        "critical_sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-11",
+        "critical_tickets": 1,
+        "tickets": 12,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.0833,
+        "critical_sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-10",
+        "critical_tickets": 0,
+        "tickets": 9,
+        "tickets_sla_breached": 2,
+        "sla_breach_rate": 0.2222,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-09",
+        "critical_tickets": 1,
+        "tickets": 8,
+        "tickets_sla_breached": 2,
+        "sla_breach_rate": 0.25,
+        "critical_sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-08",
+        "critical_tickets": 1,
+        "tickets": 8,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.125,
+        "critical_sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-07",
+        "critical_tickets": 0,
+        "tickets": 7,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.1429,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-06",
+        "critical_tickets": 0,
+        "tickets": 2,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.5,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-05",
+        "critical_tickets": 1,
+        "tickets": 10,
+        "tickets_sla_breached": 0,
+        "sla_breach_rate": 0.0,
+        "critical_sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-04",
+        "critical_tickets": 2,
+        "tickets": 9,
+        "tickets_sla_breached": 0,
+        "sla_breach_rate": 0.0,
+        "critical_sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-03",
+        "critical_tickets": 0,
+        "tickets": 12,
+        "tickets_sla_breached": 0,
+        "sla_breach_rate": 0.0,
+        "critical_sla_breach_rate": null
+      },
+      {
+        "ticket_date": "2025-08-02",
+        "critical_tickets": 1,
+        "tickets": 6,
+        "tickets_sla_breached": 1,
+        "sla_breach_rate": 0.1667,
+        "critical_sla_breach_rate": 0.0
+      }
+    ],
+    "q4_revenue_mensual_usd": [
+      {
+        "month": "2025-08-01",
+        "invoices": 80,
+        "subtotal_usd": "39802.832726",
+        "credits_usd": "735.323448",
+        "taxes_usd": "10695.143141",
+        "revenue_usd": "49762.652417"
+      },
+      {
+        "month": "2025-07-01",
+        "invoices": 80,
+        "subtotal_usd": "44772.956000",
+        "credits_usd": "477.992003",
+        "taxes_usd": "9742.617704",
+        "revenue_usd": "54037.581705"
+      },
+      {
+        "month": "2025-06-01",
+        "invoices": 80,
+        "subtotal_usd": "49142.526713",
+        "credits_usd": "430.169809",
+        "taxes_usd": "11780.471208",
+        "revenue_usd": "60492.828113"
+      }
+    ],
+    "q5_tokens_y_costo_genai_por_dia": [
+      {
+        "usage_date": "2025-08-31",
+        "genai_tokens": 40339,
+        "genai_cost_usd": "299.092900",
+        "organizations": 16,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-30",
+        "genai_tokens": 61009,
+        "genai_cost_usd": "465.217400",
+        "organizations": 21,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-29",
+        "genai_tokens": 51700,
+        "genai_cost_usd": "456.304000",
+        "organizations": 18,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-28",
+        "genai_tokens": 49984,
+        "genai_cost_usd": "402.201200",
+        "organizations": 17,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-27",
+        "genai_tokens": 48346,
+        "genai_cost_usd": "452.218500",
+        "organizations": 18,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-26",
+        "genai_tokens": 45426,
+        "genai_cost_usd": "421.263800",
+        "organizations": 16,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-25",
+        "genai_tokens": 48645,
+        "genai_cost_usd": "442.257200",
+        "organizations": 16,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-24",
+        "genai_tokens": 59405,
+        "genai_cost_usd": "795.840600",
+        "organizations": 19,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-23",
+        "genai_tokens": 56013,
+        "genai_cost_usd": "427.606100",
+        "organizations": 17,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-22",
+        "genai_tokens": 64736,
+        "genai_cost_usd": "497.946600",
+        "organizations": 20,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-21",
+        "genai_tokens": 62010,
+        "genai_cost_usd": "636.395300",
+        "organizations": 22,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-20",
+        "genai_tokens": 57409,
+        "genai_cost_usd": "473.355200",
+        "organizations": 21,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-19",
+        "genai_tokens": 48942,
+        "genai_cost_usd": "400.286500",
+        "organizations": 18,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-18",
+        "genai_tokens": 40716,
+        "genai_cost_usd": "415.566200",
+        "organizations": 15,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-17",
+        "genai_tokens": 58124,
+        "genai_cost_usd": "499.543100",
+        "organizations": 15,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-16",
+        "genai_tokens": 54290,
+        "genai_cost_usd": "493.557700",
+        "organizations": 19,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-15",
+        "genai_tokens": 63479,
+        "genai_cost_usd": "639.964700",
+        "organizations": 20,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-14",
+        "genai_tokens": 61805,
+        "genai_cost_usd": "525.114700",
+        "organizations": 20,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-13",
+        "genai_tokens": 69984,
+        "genai_cost_usd": "492.015700",
+        "organizations": 21,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-12",
+        "genai_tokens": 57400,
+        "genai_cost_usd": "511.208000",
+        "organizations": 20,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-11",
+        "genai_tokens": 62112,
+        "genai_cost_usd": "351.174300",
+        "organizations": 20,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-10",
+        "genai_tokens": 51894,
+        "genai_cost_usd": "295.829200",
+        "organizations": 18,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-09",
+        "genai_tokens": 67668,
+        "genai_cost_usd": "532.197600",
+        "organizations": 23,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-08",
+        "genai_tokens": 46795,
+        "genai_cost_usd": "392.018600",
+        "organizations": 16,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-07",
+        "genai_tokens": 59009,
+        "genai_cost_usd": "486.432800",
+        "organizations": 16,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-06",
+        "genai_tokens": 57989,
+        "genai_cost_usd": "460.231900",
+        "organizations": 20,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-05",
+        "genai_tokens": 59394,
+        "genai_cost_usd": "959.001900",
+        "organizations": 20,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-04",
+        "genai_tokens": 66395,
+        "genai_cost_usd": "627.691900",
+        "organizations": 23,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-03",
+        "genai_tokens": 54642,
+        "genai_cost_usd": "466.602400",
+        "organizations": 18,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-02",
+        "genai_tokens": 58952,
+        "genai_cost_usd": "496.790900",
+        "organizations": 18,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-08-01",
+        "genai_tokens": 54763,
+        "genai_cost_usd": "492.930300",
+        "organizations": 18,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-31",
+        "genai_tokens": 51723,
+        "genai_cost_usd": "465.638900",
+        "organizations": 19,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-30",
+        "genai_tokens": 57061,
+        "genai_cost_usd": "600.761000",
+        "organizations": 18,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-29",
+        "genai_tokens": 59558,
+        "genai_cost_usd": "486.455700",
+        "organizations": 19,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-28",
+        "genai_tokens": 55330,
+        "genai_cost_usd": "514.150700",
+        "organizations": 20,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-27",
+        "genai_tokens": 57653,
+        "genai_cost_usd": "513.312000",
+        "organizations": 20,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-26",
+        "genai_tokens": 61376,
+        "genai_cost_usd": "505.264900",
+        "organizations": 20,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-25",
+        "genai_tokens": 69753,
+        "genai_cost_usd": "442.041900",
+        "organizations": 19,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-24",
+        "genai_tokens": 56699,
+        "genai_cost_usd": "400.236900",
+        "organizations": 21,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-23",
+        "genai_tokens": 68814,
+        "genai_cost_usd": "569.234200",
+        "organizations": 22,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-22",
+        "genai_tokens": 51943,
+        "genai_cost_usd": "400.674000",
+        "organizations": 18,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-21",
+        "genai_tokens": 50021,
+        "genai_cost_usd": "492.434200",
+        "organizations": 21,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-20",
+        "genai_tokens": 65278,
+        "genai_cost_usd": "545.855900",
+        "organizations": 19,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-19",
+        "genai_tokens": 57204,
+        "genai_cost_usd": "446.916400",
+        "organizations": 17,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-18",
+        "genai_tokens": 56571,
+        "genai_cost_usd": "459.061900",
+        "organizations": 16,
+        "tokens_coverage": 1.0
+      },
+      {
+        "usage_date": "2025-07-17",
+        "genai_tokens": null,
+        "genai_cost_usd": "525.568800",
+        "organizations": 22,
+        "tokens_coverage": 0.0
+      },
+      {
+        "usage_date": "2025-07-16",
+        "genai_tokens": null,
+        "genai_cost_usd": "456.449200",
+        "organizations": 17,
+        "tokens_coverage": 0.0
+      },
+      {
+        "usage_date": "2025-07-15",
+        "genai_tokens": null,
+        "genai_cost_usd": "434.377700",
+        "organizations": 20,
+        "tokens_coverage": 0.0
+      },
+      {
+        "usage_date": "2025-07-14",
+        "genai_tokens": null,
+        "genai_cost_usd": "281.372100",
+        "organizations": 14,
+        "tokens_coverage": 0.0
+      },
+      {
+        "usage_date": "2025-07-13",
+        "genai_tokens": null,
+        "genai_cost_usd": "370.814700",
+        "organizations": 18,
+        "tokens_coverage": 0.0
+      },
+      {
+        "usage_date": "2025-07-12",
+        "genai_tokens": null,
+        "genai_cost_usd": "448.707800",
+        "organizations": 19,
+        "tokens_coverage": 0.0
+      },
+      {
+        "usage_date": "2025-07-11",
+        "genai_tokens": null,
+        "genai_cost_usd": "956.495300",
+        "organizations": 17,
+        "tokens_coverage": 0.0
+      },
+      {
+        "usage_date": "2025-07-10",
+        "genai_tokens": null,
+        "genai_cost_usd": "317.238300",
+        "organizations": 20,
+        "tokens_coverage": 0.0
+      },
+      {
+        "usage_date": "2025-07-09",
+        "genai_tokens": null,
+        "genai_cost_usd": "439.251900",
+        "organizations": 20,
+        "tokens_coverage": 0.0
+      },
+      {
+        "usage_date": "2025-07-08",
+        "genai_tokens": null,
+        "genai_cost_usd": "414.611100",
+        "organizations": 15,
+        "tokens_coverage": 0.0
+      },
+      {
+        "usage_date": "2025-07-07",
+        "genai_tokens": null,
+        "genai_cost_usd": "620.138400",
+        "organizations": 19,
+        "tokens_coverage": 0.0
+      },
+      {
+        "usage_date": "2025-07-06",
+        "genai_tokens": null,
+        "genai_cost_usd": "392.041500",
+        "organizations": 21,
+        "tokens_coverage": 0.0
+      },
+      {
+        "usage_date": "2025-07-05",
+        "genai_tokens": null,
+        "genai_cost_usd": "555.937800",
+        "organizations": 20,
+        "tokens_coverage": 0.0
+      },
+      {
+        "usage_date": "2025-07-04",
+        "genai_tokens": null,
+        "genai_cost_usd": "783.369200",
+        "organizations": 20,
+        "tokens_coverage": 0.0
+      },
+      {
+        "usage_date": "2025-07-03",
+        "genai_tokens": null,
+        "genai_cost_usd": "398.157700",
+        "organizations": 21,
+        "tokens_coverage": 0.0
+      }
+    ]
+  }
+}

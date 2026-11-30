@@ -36,8 +36,8 @@ from src.streaming.bronze_events import Paths, completed_batches, read_bronze_ev
 SILVER_TABLES = ["usage_events", "usage_events_live", "usage_events_enriched", "org_daily_features", "billing_monthly",
                  "support_tickets", "customers_orgs", "resources"]
 GOLD_TABLES = ["org_daily_usage_by_service", "top_services_by_org_14d", "cost_anomaly_mart", "revenue_by_org_month",
-              "tickets_by_org_date", "genai_tokens_by_org_date"]
-CASSANDRA = {"org_daily_usage_by_service": "daily_cost_usd", "top_services_by_org_14d": "cost_usd"}
+              "tickets_by_org_date", "genai_tokens_by_org_date", "support_daily_by_scope", "revenue_by_scope_month",
+              "genai_daily_by_scope"]
 
 
 def lake_snapshot() -> dict:
@@ -76,15 +76,17 @@ def lake_snapshot() -> dict:
 def cassandra_snapshot(orgs: list) -> dict:
     if not (os.getenv("ASTRA_DB_APPLICATION_TOKEN") and os.getenv("ASTRA_SECURE_BUNDLE_PATH")):
         return {}
-    from src.serving.cassandra import AstraSettings, partition_totals
+    from src.gold.serving_views import ALL
+    from src.serving.cassandra import TABLES, AstraSettings, partition_key, partition_totals
     settings = AstraSettings().check()
     session = settings()
     try:
         out = {}
-        for table, measure in CASSANDRA.items():
-            totals = partition_totals(session, table, orgs, measure, settings.keyspace)
-            out[f"cassandra.{table}"] = {"filas": sum(n for n, _ in totals.values()),
-                                         "costo_usd": str(sum((t for _, t in totals.values() if t is not None)))}
+        for table, spec in TABLES.items():          # las tablas por scope tienen además la partición 'all' (D-25)
+            partitions = orgs if partition_key(table) == "org_id" else orgs + [ALL]
+            totals = partition_totals(session, table, partitions, spec["measure"], settings.keyspace)
+            out[f"cassandra.{table}"] = {"filas": sum(n for n, _ in totals.values()), "medida": spec["measure"],
+                                         "total": str(sum((t for _, t in totals.values() if t is not None)))}
         return out
     finally:
         session.cluster.shutdown()

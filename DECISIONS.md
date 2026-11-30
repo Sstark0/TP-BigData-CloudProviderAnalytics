@@ -29,6 +29,7 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 | D-22 | Facturación en Silver y mart `revenue_by_org_month`: política B, reglas de calidad y alternativas medidas | Aceptada | 2026-11-27 |
 | D-23 | Soporte en Silver y mart `tickets_by_org_date`: CSAT fuera de escala excluido del promedio, CSAT de tickets abiertos conservado, fecha de creación como día | Aceptada | 2026-11-28 |
 | D-24 | Mart de Producto `genai_tokens_by_org_date`: días v1 con tokens NULL (no medidos), costo estimado desde los eventos de uso, conciliado con Silver y con el mart FinOps | Aceptada | 2026-11-29 |
+| D-25 | Consultas 3, 4 y 5 en Cassandra: vistas por alcance (`scope` = total u organización) calculadas en Spark, una tabla por consulta | Aceptada | 2026-11-29 |
 ---
 
 ## D-01 · Entorno de ejecución
@@ -370,3 +371,40 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
   - Del 18/07 al 31/08, el servicio genai consumió 2.558.359 tokens a un costo estimado de USD 22.149,90.
   - En todo el período, el costo genai fue de USD 29.544,43.
   - La consulta 5 de Cassandra (F-03) parte de este mart. La evidencia trae su referencia por organización y por día.
+
+## D-25 · Consultas 3, 4 y 5 en Cassandra: vistas por alcance (entrega final, F-03)
+- **Contexto.** La consigna pide responder cinco consultas desde Cassandra/AstraDB, con el CQL, la justificación query-first y una captura o salida reproducible de cada una (§7.4). Las consultas 1 y 2 están desde la entrega 2 (D-17). Las tres nuevas no nombran una organización, a diferencia de la 1 y la 2:
+  - consulta 3: tickets críticos y tasa de SLA incumplido por día, últimos 30 días;
+  - consulta 4: revenue mensual con créditos e impuestos, en USD;
+  - consulta 5: tokens GenAI y costo estimado por día.
+  Los marts de Gold no tienen la forma de estas respuestas: `tickets_by_org_date` separa por severidad y por organización, y los otros dos, por organización. Cassandra no agrupa entre particiones ni calcula una tasa sobre varias filas.
+- **Decisión.**
+  - **Una tabla por consulta, ya agregada en Spark (G7)**, como `top_services_by_org_14d` para la consulta 2:
+    - `support_daily_by_scope` (consulta 3);
+    - `revenue_by_scope_month` (consulta 4);
+    - `genai_daily_by_scope` (consulta 5).
+    Están en Gold (Parquet) y en Cassandra, con las mismas columnas (Cassandra cambia `gold_processed_ts` por `loaded_at`).
+  - **Partición = `scope`**: `'all'` para el total de organizaciones, o un `org_id`. La consigna no dice si las consultas son del total o de una organización, y con esta clave la misma tabla y la misma consulta responden las dos preguntas, cambiando solo el valor de la partición. Cada consulta lee una sola partición, sin `ALLOW FILTERING`.
+  - **Clustering = la fecha, `DESC`**: el rango de 30 días se lee en orden y lo más reciente sale primero.
+  - **Las tasas se recalculan desde los conteos**: incumplidos / tickets del día. Promediar las tasas de cada organización le daría el mismo peso a un día con 1 ticket que a uno con 20. `critical_sla_breach_rate` queda en NULL los días sin tickets críticos.
+  - **Los tokens mantienen la regla de D-24**: la suma de días sin medición sigue en NULL.
+  - **Las consultas usan `scope = 'all'`.** El "hoy" es el último día con datos (31/08/2025), igual que en las consultas 1 y 2. `cql/02_queries.cql` tiene las cinco. Una prueba verifica que la consulta calculada en Spark pida lo mismo que la de CQL: misma tabla, mismo filtro y mismas columnas.
+  - **Verificación en dos niveles:**
+    - en Spark, el total y la suma de las organizaciones de cada vista coinciden con su mart de Gold;
+    - en Cassandra, filas y medida coinciden con Gold partición por partición, y cada consulta devuelve lo mismo que Spark.
+    Si algo no cierra, el proceso falla.
+  - **Cambios en el código existente:**
+    - `src/serving/cassandra.py` toma la clave de partición de cada tabla en lugar de suponer `org_id`;
+    - `run_serving_astra.py` carga y consulta las cinco tablas, y escribe en `evidence/final/f03_serving.json`, sin tocar la evidencia de la entrega 2;
+    - `check_idempotency.py` compara las cinco tablas de Cassandra.
+- **Descartado.**
+  - *Consultar los marts por organización y sumar en el cliente*: 80 lecturas para la consulta 3, y la tasa se calcularía fuera de la base.
+  - *Una partición única por tabla con todas las organizaciones como clustering*: la partición crece con cada organización y no responde "el total" sin agregar.
+  - *Tablas separadas para el total y para cada organización*: el doble de tablas para la misma consulta.
+  - *Calcular las vistas dentro de `run_serving_astra.py`*: no quedarían en el lago para conciliarlas sin conexión, ni para rehacer la carga.
+- **Consecuencias.**
+  - Las vistas tienen 1.059, 243 y 1.191 filas.
+  - Consulta 3, del 02/08 al 31/08: 246 tickets, 17 críticos (en 15 días) y 30 con SLA incumplido. Ninguno de los críticos incumplió.
+  - Consulta 4: revenue de USD 60.492,83 en junio, 54.037,58 en julio y 49.762,65 en agosto (total 164.293,06, política B).
+  - Consulta 5: 60 días, 45 de ellos con tokens medidos.
+  - Las capturas del CQL Console van en `evidence/final/capturas/`.
