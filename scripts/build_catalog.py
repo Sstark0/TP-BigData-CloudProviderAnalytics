@@ -1,4 +1,4 @@
-"""Catálogo de datos (E2-11): genera docs/entrega2/catalogo_datos.md a partir del lago real.
+"""Catálogo de datos (E2-11, entrega final F-05): genera docs/final/catalogo_datos.md a partir del lago real.
 
 Cruza los metadatos de src/common/catalog.py (grano, clave, origen, responsable, clasificación, descripción de
 cada columna) con lo que hay en disco (esquema, filas, archivos, tamaño, partición). Si una columna real no tiene
@@ -43,12 +43,12 @@ def size(n: int) -> str:
 
 def render(entries: list, generated: str) -> str:
     lines = [
-        "# Catálogo de datos (diccionario preliminar)", "",
+        "# Catálogo de datos", "",
         f"**Generado:** {generated} con `python scripts/build_catalog.py` · **No editar a mano:** las descripciones "
         "están en `src/common/catalog.py` y las cifras salen del lago.", "",
         "Clasificación: **interna** (operativo, sin datos personales ni financieros por cliente) · **confidencial** "
         "(información comercial o financiera de clientes) · **personal** (identifica a una persona). "
-        "Responsables: roles de `docs/entrega2/plan_trabajo.md` §1. Gobierno: [`gobierno.md`](../entrega2/gobierno.md).", "",
+        "Responsables: roles de [`plan_trabajo.md`](plan_trabajo.md) §1. Gobierno: [`gobierno.md`](gobierno.md).", "",
         "## Resumen", "",
         "| Tabla | Capa | Grano | Filas | Partición | Clasificación | Responsable |",
         "|---|---|---|---:|---|---|---|",

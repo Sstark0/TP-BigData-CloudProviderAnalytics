@@ -22,15 +22,24 @@ en Cassandra/AstraDB.
 | Entrega 2 · 16/11/2026 18:30 | Implementación técnica end-to-end mínima | Entregada: pipeline completo de Landing a AstraDB |
 | Final · 07/12/2026 21:30 | MVP integrado y defensa | ⬜ |
 
-Correcciones de la entrega 1 y plan de la entrega 2: [`docs/entrega2/`](docs/entrega2/).
+Correcciones de la entrega 1 y plan de la entrega 2: [`docs/entrega2/`](docs/entrega2/). Correcciones de la entrega 2
+y plan de la final: [`docs/final/`](docs/final/).
 
-## Arquitectura implementada (entrega 2)
+## Arquitectura implementada
 
-![Arquitectura implementada v2.0](docs/diagramas/arquitectura_v2.png)
+![Arquitectura implementada v3.0](docs/diagramas/arquitectura_final.png)
 
-El detalle está en [`docs/entrega2/arquitectura_v2.md`](docs/entrega2/arquitectura_v2.md): flujo de eventos
-(streaming, watermark, datos tardíos y calidad), cambios respecto de la entrega 1, particiones, claves de
-Cassandra y umbrales.
+El detalle está en [`docs/final/arquitectura_final.md`](docs/final/arquitectura_final.md):
+- procesos y etapas;
+- cambios respecto de la entrega 2;
+- particiones y archivos;
+- correspondencia de los marts con la consigna;
+- modelo de serving de las cinco consultas;
+- calidad;
+- limitaciones y próximos pasos.
+
+Para saber dónde se demuestra cada requisito de la consigna, ver
+[`docs/final/matriz_requisitos.md`](docs/final/matriz_requisitos.md).
 
 ## Quickstart
 
@@ -250,13 +259,20 @@ Si el dataset está fuera del repo, exportar `LANDING_PATH=/ruta/absoluta/datala
 
 ## Documentación
 
-- Diseño de la entrega 1: [`docs/`](docs/README.md)
-- Correcciones y plan de trabajo de la entrega 2: [`docs/entrega2/`](docs/entrega2/)
-- Arquitectura implementada: [`docs/entrega2/arquitectura_v2.md`](docs/entrega2/arquitectura_v2.md)
-- Gobierno preliminar: [`docs/entrega2/gobierno.md`](docs/entrega2/gobierno.md) · catálogo de datos: [`docs/entrega2/catalogo_datos.md`](docs/entrega2/catalogo_datos.md)
-- Backlog final priorizado: [`docs/entrega2/backlog.md`](docs/entrega2/backlog.md)
-- Registro de decisiones: [`DECISIONS.md`](DECISIONS.md)
-- Evidencia: [`evidence/entrega1/`](evidence/entrega1/README.md) y [`evidence/entrega2/`](evidence/entrega2/), con un JSON por paquete y las capturas de AstraDB
+**Entrega final** ([`docs/final/`](docs/final/)):
+- Arquitectura implementada v3.0: [`arquitectura_final.md`](docs/final/arquitectura_final.md).
+- Matriz requisito → componente → evidencia: [`matriz_requisitos.md`](docs/final/matriz_requisitos.md).
+- Catálogo de datos: [`catalogo_datos.md`](docs/final/catalogo_datos.md). Gobierno: [`gobierno.md`](docs/final/gobierno.md).
+- Evolución de esquema v1/v2: [`evolucion_esquema.md`](docs/final/evolucion_esquema.md).
+- Demo y plan B: [`plan_b_demo.md`](docs/final/plan_b_demo.md).
+- Correcciones y plan de trabajo: [`plan_correcciones.md`](docs/final/plan_correcciones.md) y [`plan_trabajo.md`](docs/final/plan_trabajo.md). Guías de defensa por paquete: [`defensa/`](docs/final/defensa/).
+- Evidencia: [`evidence/final/`](evidence/final/), con un JSON por paquete y las capturas de las cinco consultas en AstraDB.
+
+**Registro de decisiones** (D-01 a D-28): [`DECISIONS.md`](DECISIONS.md).
+
+**Entregas anteriores**, que se conservan sin cambios:
+- Diseño de la entrega 1: [`docs/`](docs/README.md). Evidencia: [`evidence/entrega1/`](evidence/entrega1/README.md).
+- Entrega 2 ([`docs/entrega2/`](docs/entrega2/)): arquitectura v2.0, gobierno preliminar, catálogo y backlog. Evidencia: [`evidence/entrega2/`](evidence/entrega2/).
 
 
 ## Validación conservada
@@ -274,4 +290,15 @@ Con el entorno local activado y Java disponible:
 ```bash
 python -m unittest discover -s tests -v
 ```
-Las pruebas cubren evidencia externa y simulación temporal con uno o varios archivos. La prueba de ruta del runner simula la ejecución del kernel; no reemplaza la ejecución real del notebook.
+Son 125 pruebas y tardan unos 3 minutos. Usan datos armados a mano, no el dataset. Cubren:
+- la ingesta batch y streaming, incluidos los eventos v1 y v2;
+- cada regla de calidad de Silver;
+- cada cálculo de los marts;
+- la normalización;
+- la carga en Cassandra, con una sesión simulada;
+- el pipeline (limpieza segura y modo demo);
+- el catálogo;
+- las pruebas de exploración de la entrega 1.
+
+`tests/test_coverage_final.py` falla si una regla de calidad o una columna de los marts de la final no aparece en
+ninguna aserción.
