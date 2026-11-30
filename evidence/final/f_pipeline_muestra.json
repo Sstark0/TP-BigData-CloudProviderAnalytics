@@ -1,0 +1,524 @@
+{
+  "pipeline_run_id": "20261130T070328Z-e1755f29",
+  "inicio_utc": "2026-11-30T07:03:28Z",
+  "operador": "Antonio",
+  "entorno": {
+    "python": "3.11.18",
+    "sistema": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "java": "openjdk version \"17.0.21.1\" 2026-11-17",
+    "pyspark": "3.5.3",
+    "cassandra": "3.30.1"
+  },
+  "opciones": {
+    "tests": false,
+    "clean": true,
+    "desde": "landing_check",
+    "hasta": "serving_astra",
+    "sin_serving": false,
+    "operador": "Antonio",
+    "actualizar_evidencias": false,
+    "muestra": true
+  },
+  "etapas": [
+    {
+      "etapa": "landing_check",
+      "script": "scripts/check_common.py",
+      "duracion_s": 23.1,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "e2_01_check_common": {
+          "run_id": "20261130T070335Z-e0a5c694",
+          "status": "ok",
+          "counts": {
+            "customers_orgs.filas": 20,
+            "customers_orgs.mal_formadas": 0,
+            "customers_orgs.columnas_tecnicas_nulas": 0,
+            "users.filas": 20,
+            "users.mal_formadas": 0,
+            "users.columnas_tecnicas_nulas": 0,
+            "resources.filas": 20,
+            "resources.mal_formadas": 0,
+            "resources.columnas_tecnicas_nulas": 0,
+            "support_tickets.filas": 20,
+            "support_tickets.mal_formadas": 0,
+            "support_tickets.columnas_tecnicas_nulas": 0,
+            "marketing_touches.filas": 20,
+            "marketing_touches.mal_formadas": 0,
+            "marketing_touches.columnas_tecnicas_nulas": 0,
+            "nps_surveys.filas": 20,
+            "nps_surveys.mal_formadas": 0,
+            "nps_surveys.columnas_tecnicas_nulas": 0,
+            "billing_monthly.filas": 20,
+            "billing_monthly.mal_formadas": 0,
+            "billing_monthly.columnas_tecnicas_nulas": 0,
+            "resources.con_tag_pii": 7
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "bronze_batch",
+      "script": "scripts/run_bronze_batch.py",
+      "duracion_s": 55.2,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "b1_bronze_customers_orgs": {
+          "run_id": "20261130T070358Z-7f868b96",
+          "status": "ok",
+          "counts": {
+            "leidas": 20,
+            "aceptadas": 20,
+            "quarantine": 0,
+            "duplicados_exactos": 0,
+            "quarantine.malformed_row": 0,
+            "quarantine.key_null": 0,
+            "quarantine.cast_error": 0,
+            "quarantine.key_conflict": 0,
+            "escritas_en_bronze": 20
+          },
+          "balances_ok": true
+        },
+        "b1_bronze_users": {
+          "run_id": "20261130T070425Z-1923df09",
+          "status": "ok",
+          "counts": {
+            "leidas": 20,
+            "aceptadas": 20,
+            "quarantine": 0,
+            "duplicados_exactos": 0,
+            "quarantine.malformed_row": 0,
+            "quarantine.key_null": 0,
+            "quarantine.cast_error": 0,
+            "quarantine.key_conflict": 0,
+            "escritas_en_bronze": 20
+          },
+          "balances_ok": true
+        },
+        "b1_bronze_resources": {
+          "run_id": "20261130T070430Z-716b9c28",
+          "status": "ok",
+          "counts": {
+            "leidas": 20,
+            "aceptadas": 20,
+            "quarantine": 0,
+            "duplicados_exactos": 0,
+            "quarantine.malformed_row": 0,
+            "quarantine.key_null": 0,
+            "quarantine.cast_error": 0,
+            "quarantine.key_conflict": 0,
+            "escritas_en_bronze": 20
+          },
+          "balances_ok": true
+        },
+        "b1_bronze_support_tickets": {
+          "run_id": "20261130T070433Z-aebc9e89",
+          "status": "ok",
+          "counts": {
+            "leidas": 20,
+            "aceptadas": 20,
+            "quarantine": 0,
+            "duplicados_exactos": 0,
+            "quarantine.malformed_row": 0,
+            "quarantine.key_null": 0,
+            "quarantine.cast_error": 0,
+            "quarantine.key_conflict": 0,
+            "escritas_en_bronze": 20
+          },
+          "balances_ok": true
+        },
+        "b1_bronze_marketing_touches": {
+          "run_id": "20261130T070436Z-de7eeb14",
+          "status": "ok",
+          "counts": {
+            "leidas": 20,
+            "aceptadas": 20,
+            "quarantine": 0,
+            "duplicados_exactos": 0,
+            "quarantine.malformed_row": 0,
+            "quarantine.key_null": 0,
+            "quarantine.cast_error": 0,
+            "quarantine.key_conflict": 0,
+            "escritas_en_bronze": 20
+          },
+          "balances_ok": true
+        },
+        "b1_bronze_nps_surveys": {
+          "run_id": "20261130T070439Z-d7caf507",
+          "status": "ok",
+          "counts": {
+            "leidas": 20,
+            "aceptadas": 20,
+            "quarantine": 0,
+            "duplicados_exactos": 0,
+            "quarantine.malformed_row": 0,
+            "quarantine.key_null": 0,
+            "quarantine.cast_error": 0,
+            "quarantine.key_conflict": 0,
+            "escritas_en_bronze": 20
+          },
+          "balances_ok": true
+        },
+        "b1_bronze_billing_monthly": {
+          "run_id": "20261130T070442Z-4714177d",
+          "status": "ok",
+          "counts": {
+            "leidas": 20,
+            "aceptadas": 20,
+            "quarantine": 0,
+            "duplicados_exactos": 0,
+            "quarantine.malformed_row": 0,
+            "quarantine.key_null": 0,
+            "quarantine.cast_error": 0,
+            "quarantine.key_conflict": 0,
+            "escritas_en_bronze": 20
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "bronze_streaming",
+      "script": "scripts/run_bronze_streaming.py",
+      "duracion_s": 22.7,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "s1_bronze_events": {
+          "run_id": "20261130T070455Z-cc311c7f",
+          "status": "ok",
+          "counts": {
+            "microlotes_esta_ejecucion": 1,
+            "landing_eventos": 360,
+            "bronze_eventos": 360,
+            "quarantine_eventos": 0,
+            "lotes_completos": 1,
+            "archivos_ingeridos": 1,
+            "archivos_en_landing": 1,
+            "archivos_en_mas_de_un_lote": 0
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "silver_events",
+      "script": "scripts/run_silver_events.py",
+      "duracion_s": 32.7,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "b2_silver_events": {
+          "run_id": "20261130T070515Z-2f72bf36",
+          "status": "ok",
+          "counts": {
+            "stream.microlotes": 1,
+            "stream.leidos": 360,
+            "stream.emitidos": 360,
+            "stream.descartados_por_watermark": 0,
+            "stream.duplicados_descartados": 0,
+            "bronze_eventos": 360,
+            "silver_eventos": 360,
+            "quarantine_registros": 13,
+            "rechazados": 0,
+            "duplicados_event_id": 0,
+            "corregidos": 12,
+            "marcados": 1,
+            "quarantine.event_id_null": 0,
+            "quarantine.unit_mismatch": 0,
+            "quarantine.unit_missing_uninferable": 0,
+            "quarantine.unit_missing": 12,
+            "quarantine.cost_below_tolerance": 1,
+            "quarantine.event_id_duplicate": 0,
+            "silver_a_tiempo": 360,
+            "silver_tardios_recuperados": 0,
+            "silver_event_id_repetidos": 0,
+            "silver_unit_inferida": 12,
+            "silver_costo_negativo_marcado": 1,
+            "silver_unit_nula_con_value": 0,
+            "silver_particiones_event_date": 60
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "silver_enrichment",
+      "script": "scripts/run_silver_enrichment.py",
+      "duracion_s": 35.9,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "b3_silver_enrichment": {
+          "run_id": "20261130T070554Z-5e2b9c5c",
+          "status": "ok",
+          "counts": {
+            "customers_orgs.bronze_ultima_foto": 20,
+            "customers_orgs.silver": 20,
+            "customers_orgs.claves_repetidas": 0,
+            "resources.bronze_ultima_foto": 20,
+            "resources.silver": 20,
+            "resources.claves_repetidas": 0,
+            "silver_eventos": 360,
+            "enriquecidos": 360,
+            "enriquecidos.sin_org": 272,
+            "enriquecidos.sin_recurso": 346,
+            "features_org_dia": 351,
+            "costo_silver_micro_usd": 1630909800,
+            "costo_features_micro_usd": 1630909800,
+            "eventos_en_features": 360,
+            "requests_silver": 18504,
+            "requests_features": 18504
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "quality_report",
+      "script": "scripts/report_quality.py",
+      "duracion_s": 18.9,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {}
+    },
+    {
+      "etapa": "normalization",
+      "script": "scripts/check_normalization.py",
+      "duracion_s": 20.8,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {}
+    },
+    {
+      "etapa": "gold_finops",
+      "script": "scripts/run_gold_finops.py",
+      "duracion_s": 32.1,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "g1_gold_finops": {
+          "run_id": "20261130T070703Z-617ffe49",
+          "status": "ok",
+          "counts": {
+            "silver_eventos": 360,
+            "gold_filas": 355,
+            "gold_claves_distintas": 355,
+            "gold_eventos": 360,
+            "costo_silver_micro_usd": 1630909800,
+            "costo_gold_micro_usd": 1630909800,
+            "requests_silver": 18504,
+            "requests_gold": 18504,
+            "org_dia_distintos_de_features": 0,
+            "particiones_usage_date": 60,
+            "fingerprint": 39515838809,
+            "top_filas": 3864,
+            "top_claves_distintas": 3864,
+            "top_ultima_ventana_diferencias": 0
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "revenue",
+      "script": "scripts/run_revenue.py",
+      "duracion_s": 30.5,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "b4_silver_billing": {
+          "run_id": "20261130T070736Z-912a1d5d",
+          "status": "ok",
+          "counts": {
+            "bronze_facturas": 20,
+            "silver_facturas": 20,
+            "registro_calidad": 40,
+            "calidad.corregido": 25,
+            "calidad.marcado": 15,
+            "calidad.fx_usd_rate_not_1": 10,
+            "calidad.credits_null": 15,
+            "calidad.org_currency_changes": 15,
+            "rechazados": 0,
+            "silver_facturas_distintas": 20,
+            "silver.credits_imputed": 15,
+            "silver.fx_usd_rate_forced": 10,
+            "silver.subtotal_negative": 0,
+            "silver.tax_sign_inconsistent": 0,
+            "silver.org_currency_changes": 15
+          },
+          "balances_ok": true
+        },
+        "g4_gold_revenue": {
+          "run_id": "20261130T070753Z-b46930a1",
+          "status": "ok",
+          "counts": {
+            "silver_facturas": 20,
+            "gold_filas": 20,
+            "gold_claves_distintas": 20,
+            "gold_facturas": 20,
+            "gold_sin_organizacion": 0,
+            "silver.revenue_usd_centavos": 1448092,
+            "gold.revenue_usd_centavos": 1448092,
+            "silver.credits_usd_centavos": 11439,
+            "gold.credits_usd_centavos": 11439,
+            "silver.taxes_usd_centavos": 253308,
+            "gold.taxes_usd_centavos": 253308
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "support",
+      "script": "scripts/run_support.py",
+      "duracion_s": 26.5,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "b5_silver_tickets": {
+          "run_id": "20261130T070806Z-85dfd6ba",
+          "status": "ok",
+          "counts": {
+            "bronze_tickets": 20,
+            "silver_tickets": 20,
+            "registro_calidad": 4,
+            "calidad.marcado": 4,
+            "calidad.csat_without_resolution": 4,
+            "rechazados": 0,
+            "silver_tickets_distintos": 20,
+            "silver.csat_out_of_range": 0,
+            "silver.csat_without_resolution": 4
+          },
+          "balances_ok": true
+        },
+        "g5_gold_support": {
+          "run_id": "20261130T070820Z-e3aed7ca",
+          "status": "ok",
+          "counts": {
+            "silver_tickets": 20,
+            "silver_sla_breached": 2,
+            "silver_csat_validos": 13,
+            "gold_filas": 20,
+            "gold_claves_distintas": 20,
+            "gold_tickets": 20,
+            "gold_sla_breached": 2,
+            "gold_csat_respuestas": 13,
+            "gold_sin_organizacion": 14
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "genai",
+      "script": "scripts/run_genai.py",
+      "duracion_s": 20.2,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "g6_gold_genai": {
+          "run_id": "20261130T070836Z-bb26c4f0",
+          "status": "ok",
+          "counts": {
+            "silver_eventos_genai": 38,
+            "silver_tokens": 19916,
+            "silver_costo_centavos": 32957,
+            "gold_filas": 38,
+            "gold_claves_distintas": 38,
+            "gold_eventos": 38,
+            "gold_tokens": 19916,
+            "gold_costo_centavos": 32957,
+            "gold_dias_sin_tokens": 8,
+            "gold_sin_organizacion": 31,
+            "finops_filas_genai": 38,
+            "finops_tokens_genai": 19916,
+            "finops_costo_genai_centavos": 32957
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "serving_views",
+      "script": "scripts/run_serving_views.py",
+      "duracion_s": 23.5,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "g7_gold_serving_views": {
+          "run_id": "20261130T070853Z-0eb5a620",
+          "status": "ok",
+          "counts": {
+            "support_daily_by_scope.filas": 38,
+            "support_daily_by_scope.claves_distintas": 38,
+            "support_daily_by_scope.gold.tickets": 20,
+            "support_daily_by_scope.all.tickets": 20,
+            "support_daily_by_scope.orgs.tickets": 20,
+            "support_daily_by_scope.gold.tickets_sla_breached": 2,
+            "support_daily_by_scope.all.tickets_sla_breached": 2,
+            "support_daily_by_scope.orgs.tickets_sla_breached": 2,
+            "revenue_by_scope_month.filas": 23,
+            "revenue_by_scope_month.claves_distintas": 23,
+            "revenue_by_scope_month.gold.invoices": 20,
+            "revenue_by_scope_month.all.invoices": 20,
+            "revenue_by_scope_month.orgs.invoices": 20,
+            "revenue_by_scope_month.gold.revenue_usd_micro": 14480917941,
+            "revenue_by_scope_month.all.revenue_usd_micro": 14480917941,
+            "revenue_by_scope_month.orgs.revenue_usd_micro": 14480917941,
+            "genai_daily_by_scope.filas": 67,
+            "genai_daily_by_scope.claves_distintas": 67,
+            "genai_daily_by_scope.gold.events": 38,
+            "genai_daily_by_scope.all.events": 38,
+            "genai_daily_by_scope.orgs.events": 38,
+            "genai_daily_by_scope.gold.genai_tokens": 19916,
+            "genai_daily_by_scope.all.genai_tokens": 19916,
+            "genai_daily_by_scope.orgs.genai_tokens": 19916,
+            "genai_daily_by_scope.gold.genai_cost_usd_micro": 329567600,
+            "genai_daily_by_scope.all.genai_cost_usd_micro": 329567600,
+            "genai_daily_by_scope.orgs.genai_cost_usd_micro": 329567600
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "cost_anomalies",
+      "script": "scripts/run_cost_anomalies.py",
+      "duracion_s": 36.4,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "g3_cost_anomalies": {
+          "run_id": "20261130T070915Z-7dd85ecd",
+          "status": "ok",
+          "counts": {
+            "gold_filas": 355,
+            "anomaly_filas": 355,
+            "puntuadas": 0,
+            "historia_insuficiente": 355,
+            "flag_spike": 1,
+            "flag_spike.mad": 0,
+            "flag_spike.percentil_servicio": 1,
+            "flag_costo_negativo": 1,
+            "flag_cualquiera": 2,
+            "claves_distintas": 355
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "serving_astra",
+      "script": "scripts/run_serving_astra.py",
+      "estado": "omitida",
+      "motivo": "--muestra: la muestra nunca se carga en AstraDB"
+    }
+  ],
+  "limpieza": [],
+  "evidencias_de_etapas": "datalake/_muestra/_runs/pipeline/20261130T070328Z-e1755f29/evidence/",
+  "fin_utc": "2026-11-30T07:09:48Z",
+  "estado": "ok"
+}
