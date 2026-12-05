@@ -12,8 +12,8 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 | D-05 | Numéricos ambiguos leídos como texto y casteados con fallback | Aceptada | 2026-09-25 |
 | D-06 | Deduplicación de eventos por `event_id` | Aceptada | 2026-09-25 |
 | D-07 | Configuración de Spark para dataset chico | Aceptada | 2026-09-25 |
-| D-08 | Normalización del revenue a USD (moneda y tasa de cambio) | Abierta · inconsistencia intencional (docente) | 2026-09-28 |
-| D-09 | Subtotales negativos e impuesto positivo; `credits` nulo = 0 (supuesto) | Propuesta | 2026-09-28 |
+| D-08 | Normalización del revenue a USD (moneda y tasa de cambio) | Aceptada · opción B (final) | 2026-11-27 |
+| D-09 | Subtotales negativos e impuesto positivo; `credits` nulo = 0 (supuesto) | Aceptada (final) | 2026-11-27 |
 | D-10 | Dialecto CSV: `escape = '"'` y validación de encabezados | Aceptada | 2026-09-30 |
 | D-11 | Bronze batch: partición por `ingest_date`, reglas de rechazo e idempotencia | Aceptada | 2026-11-14 |
 | D-12 | Bronze streaming: partición por `ingest_date`/`batch_id`, manifiesto de lotes y quarantine estructural | Aceptada | 2026-11-14 |
@@ -26,6 +26,7 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 | D-19 | Orquestación: `run_pipeline.py` por etapas, corte ante fallas, registro de ejecución y limpieza segura | Aceptada | 2026-11-15 |
 | D-20 | Idempotencia: comparación antes/después con conteos y huella de contenido por tabla | Aceptada | 2026-11-15 |
 | D-21 | Gobierno preliminar: catálogo como código, clasificación en tres clases, linaje verificable y minimización de datos personales | Aceptada | 2026-11-15 |
+| D-22 | Facturación en Silver y mart `revenue_by_org_month`: política B, reglas de calidad y alternativas medidas | Aceptada | 2026-11-27 |
 ---
 
 ## D-01 · Entorno de ejecución
@@ -81,12 +82,19 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 - **Opciones.** (A) aplicar la tasa provista; (B) forzar 1 solo para USD; (C) tratar los montos como USD y registrar moneda y tasa como atributos con flags de inconsistencia.
 - **Propuesta.** Conservar en Silver monto, moneda y tasa originales (sin perder el dato de origen) y calcular `revenue_usd = subtotal − credits + taxes` con la opción **C**, marcando `flag_fx_usd_distinto_de_1` y `flag_moneda_inconsistente`. Si el docente indica aplicar la tasa, el cambio es una sola expresión porque los datos originales se conservan.
 - **Estado.** Consultado con el docente (2026-09-28): la inconsistencia es **intencional** y para la entrega 1 corresponde documentar el problema y las posibles soluciones. Se mantienen las tres opciones con su impacto; la **C** es la preferida por la evidencia. Se resuelve antes de construir el mart `revenue_by_org_month`, previsto para la entrega final (F-02).
+- **Resolución (final, 27/11/2026): opción B.** La consigna pide para `revenue_by_org_month` "revenue en USD, créditos, impuestos y **FX aplicado**", y la consulta 4 pide revenue "normalizado a USD". La opción C, aunque la evidencia la sugería, no aplica ninguna conversión y no cumple ese requisito. En tanto, la opción B aplica la tasa informada a ARS y EUR y corrige lo que es inequívocamente un error del dato: una tasa de USD a USD distinta de 1.
+  - Revenue del período: **A** USD 164.184,90 · **B** USD 164.293,06 (aplicada) · **C** USD 211.294,58, medidos con el pipeline (`evidence/final/f02_revenue.json`).
+  - La duda de fondo, que los montos en ARS parecen estar ya en escala de USD, no se oculta. Silver conserva los montos originales y el mart incluye `revenue_usd_no_fx` (opción C) y la bandera `org_currency_changes`. Si el negocio confirmara que los montos ya están en USD, el cambio es una expresión en `src/batch/silver_billing.py`.
 
 ## D-09 · Subtotales negativos y créditos nulos (propuesta corregida)
 - **Medido.** 13 subtotales negativos y 137 credits nulos. Las 13 facturas negativas tienen taxes positivo: taxes/subtotal ≈ -0,21. Las otras 227 tienen ratio ≈ +0,21. La regla observada es taxes ≈ 0,21 × abs(subtotal), redondeado.
 - **Decisión propuesta.** Conservar subtotal y taxes originales; marcar flag_subtotal_negativo y flag_signo_impuesto. No afirmar que sean notas de crédito válidas ni corregir signos automáticamente.
 - **Supuesto.** credits NULL → 0 sólo para las comparaciones exploratorias y un cálculo provisional, con flag_credits_imputado. La interpretación contable y el efecto en revenue siguen abiertos hasta el mart de revenue (entrega final).
 - **Consecuencia.** Se corrige la explicación anterior sin alterar datos ni cifras del perfil. FX, signo del impuesto y ausencia de créditos se resuelven como contratos explícitos.
+- **Resolución (final, 27/11/2026): aceptada como se propuso.**
+  - Créditos nulos se toman como 0, con la regla `credits_null` (acción *corregido*, bandera `credits_imputed`): 137 facturas.
+  - Subtotales negativos (13) e impuestos con signo distinto del subtotal (13) **se conservan** y se marcan (`subtotal_negative`, `tax_sign_inconsistent`, acción *marcado*). El revenue los suma tal cual: no se afirma que sean notas de crédito ni se corrigen signos.
+  - Todo queda en el registro de calidad de facturación (D-22).
 
 ## D-10 · Dialecto CSV
 - **Contexto.** Los CSV siguen RFC 4180: los campos con comas van entre comillas y las comillas internas se duplican (`""`). Spark usa por defecto la barra invertida como escape: con esa configuración `tags_json` se cortaba en la primera coma interna (45 recursos con `pii:true` detectados en lugar de 85).
@@ -266,3 +274,21 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
   - **Responsables por ámbito** según los roles del plan de trabajo, con un rol revisor distinto.
 - **Descartado.** *Catálogo escrito a mano*: se desactualiza sin aviso con el primer cambio de esquema. *Herramienta de catálogo externa (DataHub, OpenMetadata)*: requiere un servicio más que montar para 20 tablas; queda como mejora si el proyecto crece. *Hashear `email` ya en Bronze*: rompería la regla de que Bronze conserva el dato tal como llegó; como no se propaga, el riesgo se controla por minimización.
 - **Consecuencias.** El diccionario de datos de la final parte de este catálogo. Los pendientes de gobierno pasan al backlog (E2-14): alertas, token de solo lectura para el consumo, política de retención, medición de la frescura O4 y confirmación de responsables.
+
+## D-22 · Facturación en Silver y mart `revenue_by_org_month` (entrega final, F-02)
+- **Contexto.** La consigna pide el mart `revenue_by_org_month` (grano `org_id, month`, con "revenue en USD, créditos, impuestos y FX aplicado", §7.3) y la consulta 4, "revenue mensual con créditos e impuestos aplicados, normalizado a USD" (§7.4). En el dataset hay 240 facturas, exactamente una por organización y mes (80 × junio, julio y agosto de 2025), en tres monedas: 160 USD, 51 ARS y 29 EUR. Se resolvieron D-08 (opción B) y D-09.
+- **Decisión.**
+  - **B4 · `silver/billing_monthly`**, una fila por factura, desde la última foto de Bronze:
+    - montos originales sin tocar (`*_original`, `fx_reported`);
+    - tasa aplicada (`fx_applied`), montos en USD y `revenue_usd = (subtotal − créditos + impuestos) × fx_applied`, en decimal exacto;
+    - para comparar, el revenue con las políticas A (`revenue_usd_fx_reported`) y C (`revenue_usd_no_fx`).
+  - **Reglas de calidad**, con las mismas acciones que en eventos (D-15) y registro por factura en `quarantine/source=billing_monthly_silver`:
+    - *rechazado*: claves nulas, montos nulos, moneda desconocida, tasa inválida fuera de USD;
+    - *corregido*: `credits_null` (137) y `fx_usd_rate_not_1` (160);
+    - *marcado*: `subtotal_negative` (13), `tax_sign_inconsistent` (13) y `org_currency_changes` (150 facturas de 50 organizaciones).
+  - **G4 · `gold/revenue_by_org_month`**, una fila por organización y mes (240), con atributos de la organización, montos en USD, moneda, tasa informada y aplicada, banderas y `revenue_usd_no_fx`.
+  - **Sin partición**: 240 filas; particionar por mes solo crearía tres archivos diminutos.
+  - **Conciliación**: Bronze = Silver + rechazados; cada regla de corrección o marca = su bandera en Silver; facturas, revenue, créditos e impuestos de Gold = Silver, al centavo. Si algo no cierra, el proceso falla.
+  - **Integración**: etapa `revenue` de `run_pipeline.py`, tablas en `check_idempotency.py` y en el catálogo.
+- **Descartado.** *Opción A* (la tasa informada tal cual): aplicaría tasas de 0,85 a 1,12 a montos que ya están en USD. *Opción C*: no aplica conversión y no cumple "FX aplicado". Se conserva como columna para comparar. *Rechazar las facturas inconsistentes*: son el 100 % de las USD y saldrían todas del revenue.
+- **Consecuencias.** Revenue del período: USD 164.293,06, del que USD 1.643,49 son créditos y USD 32.218,23 impuestos. La consulta 4 de Cassandra (B-06) parte de este mart.
