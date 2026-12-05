@@ -460,12 +460,12 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
   - *Cargar la muestra en un keyspace aparte de Astra*: otra base que mantener y despertar, para mostrar las mismas consultas sobre 20 filas.
   - *Grabar un video como plan B*: no permite responder preguntas sobre los datos. Lo guardado (evidencia, capturas, logs) sí.
 - **Consecuencias.**
-  - En esta máquina, la muestra corre completa en unos 6 minutos y 20 segundos: 360 eventos y las 13 etapas en "ok", con AstraDB omitida.
+  - En el equipo de referencia (ver D-28), la muestra corre completa en unos 6 minutos y 20 segundos: 360 eventos y las 13 etapas en "ok", con AstraDB omitida.
   - Como la muestra no conserva la integridad referencial (`data/README.md`), hay tickets y eventos de organizaciones que no están en la muestra. Los marts los conservan con el nombre vacío: 14 de 20 filas de soporte y 31 de 38 de GenAI.
 
 ## D-28 · Orden de llegada de los eventos (entrega final, F-07)
 - **Contexto.** El stream toma los archivos de `usage_events_stream/` por fecha de modificación, un archivo por micro-lote (D-13). De ese orden depende qué eventos quedan dentro del watermark de 24 horas, es decir, `silver/usage_events_live` y la marca a tiempo / tardío (`arrival_path`) de cada evento. El dataset no trae un orden de llegada: es la fecha en que se copió cada archivo en cada equipo. Se midieron tres órdenes distintos:
-  - **1.428** eventos a tiempo en el equipo de Antonio: entrega 2 y entrega final, mismo resultado en cada ejecución. Las 120 fechas son distintas, pero no siguen el orden de los nombres: el primer archivo por fecha es `events_part_0004.jsonl`
+  - **1.428** eventos a tiempo en el **equipo de referencia**, el que generó la evidencia de la final (`evidence/final/f_pipeline_run.json`, con su entorno registrado): mismo resultado en la entrega 2, en la final y en cada ejecución. Las 120 fechas son distintas, pero no siguen el orden de los nombres: el primer archivo por fecha es `events_part_0004.jsonl`;
   - **1.439** con fechas empatadas al milisegundo (archivos copiados en el mismo instante; el orden queda librado al sistema de archivos);
   - **1.436** con las fechas en el orden de los nombres, el mismo número en dos ejecuciones desde cero.
   El README de la entrega 2 informaba 1.439 y la evidencia, 1.428.

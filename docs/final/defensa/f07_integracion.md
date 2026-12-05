@@ -33,7 +33,7 @@ Además explica por qué la cantidad de eventos "a tiempo" cambia entre equipos.
    - falla la máquina: otro integrante corre el modo demo, o se muestra la evidencia guardada, diciendo que es guardada.
 5. **El orden de llegada** (D-28).
    - El stream lee los archivos de eventos por fecha de modificación, y esa fecha depende de cómo se copió el dataset en cada equipo.
-   - Por eso los eventos a tiempo fueron 1.428 en el equipo de Antonio, 1.436 con las fechas en orden de nombre y 1.439 con fechas empatadas.
+   - Por eso los eventos a tiempo fueron 1.428 en el equipo de referencia (el que genero `f_pipeline_run.json`), 1.436 con las fechas en orden de nombre y 1.439 con fechas empatadas.
    - No cambian los 43.200 eventos, ni los costos, ni los marts, ni las consultas: las cinco consultas calculadas en otro equipo dieron igual a lo que devolvió Cassandra.
    - El control de Landing ahora registra ese orden en cada ejecución.
 
