@@ -1,6 +1,6 @@
 # Catálogo de datos (diccionario preliminar)
 
-**Generado:** 2026-11-29T16:03:40Z con `python scripts/build_catalog.py` · **No editar a mano:** las descripciones están en `src/common/catalog.py` y las cifras salen del lago.
+**Generado:** 2026-11-29T21:34:38Z con `python scripts/build_catalog.py` · **No editar a mano:** las descripciones están en `src/common/catalog.py` y las cifras salen del lago.
 
 Clasificación: **interna** (operativo, sin datos personales ni financieros por cliente) · **confidencial** (información comercial o financiera de clientes) · **personal** (identifica a una persona). Responsables: roles de `docs/entrega2/plan_trabajo.md` §1. Gobierno: [`gobierno.md`](../entrega2/gobierno.md).
 
@@ -31,6 +31,7 @@ Clasificación: **interna** (operativo, sin datos personales ni financieros por 
 | [`silver/support_tickets`](#silversupport_tickets) | Silver | Ticket | 1.000 | — | confidencial | Batch y calidad |
 | [`quarantine/source=support_tickets_silver`](#quarantinesourcesupport_tickets_silver) | Silver | Ticket × regla | 212 | dt | confidencial | Batch y calidad |
 | [`gold/tickets_by_org_date`](#goldtickets_by_org_date) | Gold | Organización × día × severidad | 984 | — | confidencial | Gold y serving |
+| [`gold/genai_tokens_by_org_date`](#goldgenai_tokens_by_org_date) | Gold | Organización × día | 1.131 | — | confidencial | Gold y serving |
 | [`gold/cost_anomaly_mart`](#goldcost_anomaly_mart) | Gold | Organización × día × servicio | 11.050 | usage_date | confidencial | Batch y calidad |
 | [`cassandra/cloud_analytics.org_daily_usage_by_service`](#cassandracloud_analyticsorg_daily_usage_by_service) | Serving | Organización × día × servicio | — | — | confidencial | Gold y serving |
 | [`cassandra/cloud_analytics.top_services_by_org_14d`](#cassandracloud_analyticstop_services_by_org_14d) | Serving | Organización × fin de ventana × posición | — | — | confidencial | Gold y serving |
@@ -230,7 +231,7 @@ Eventos de uso tipados, sin filtro temporal; un micro-lote por carpeta, con mani
 | `cost_usd_increment` | double | Costo del evento en USD (puede ser negativo: ajustes y créditos) |  |
 | `schema_version` | int | Versión del esquema del evento (1 o 2; v2 agrega carbono y tokens) |  |
 | `carbon_kg` | double | Emisiones estimadas en kg de CO2 (solo eventos v2) |  |
-| `genai_tokens` | bigint | Tokens de IA generativa consumidos (solo eventos v2) |  |
+| `genai_tokens` | bigint | Tokens de IA generativa consumidos (solo eventos v2; NULL = no medido, no cero) |  |
 | `source_file` | string | Archivo de Landing del que vino la fila (linaje hasta el origen) | linaje |
 | `arrival_ts` | timestamp | Fecha de modificación del archivo en Landing: cuándo llegó el dato | linaje |
 | `ingest_ts` | timestamp | Momento en que la fila se escribió en Bronze | linaje |
@@ -262,7 +263,7 @@ Vista reciente: eventos que llegaron dentro del watermark de 24 h, sin duplicado
 | `cost_usd_increment` | double | Costo del evento en USD (puede ser negativo: ajustes y créditos) |  |
 | `schema_version` | int | Versión del esquema del evento (1 o 2; v2 agrega carbono y tokens) |  |
 | `carbon_kg` | double | Emisiones estimadas en kg de CO2 (solo eventos v2) |  |
-| `genai_tokens` | bigint | Tokens de IA generativa consumidos (solo eventos v2) |  |
+| `genai_tokens` | bigint | Tokens de IA generativa consumidos (solo eventos v2; NULL = no medido, no cero) |  |
 | `source_file` | string | Archivo de Landing del que vino la fila (linaje hasta el origen) | linaje |
 | `arrival_ts` | timestamp | Fecha de modificación del archivo en Landing: cuándo llegó el dato | linaje |
 | `bronze_batch_id` | int | Micro-lote de Bronze del que salió la fila | linaje |
@@ -291,7 +292,7 @@ Histórico canónico de eventos: deduplicado, con reglas de calidad y tardíos r
 | `cost_usd_increment` | double | Costo del evento en USD (puede ser negativo: ajustes y créditos) |  |
 | `schema_version` | int | Versión del esquema del evento (1 o 2; v2 agrega carbono y tokens) |  |
 | `carbon_kg` | double | Emisiones estimadas en kg de CO2 (solo eventos v2) |  |
-| `genai_tokens` | bigint | Tokens de IA generativa consumidos (solo eventos v2) |  |
+| `genai_tokens` | bigint | Tokens de IA generativa consumidos (solo eventos v2; NULL = no medido, no cero) |  |
 | `unit_inferred` | boolean | La unidad se completó a partir de la métrica (regla unit_missing, D-15) |  |
 | `cost_negative` | boolean | Costo menor a −0,01 USD, marcado para revisión (regla cost_below_tolerance, D-15) |  |
 | `arrival_path` | string | Camino por el que entró a Silver: a_tiempo (stream S2) o tardio (reconciliación B2) |  |
@@ -408,7 +409,7 @@ Eventos con atributos de la organización y del recurso, y una columna por medid
 | `requests` | double | Requests (solo de eventos con métrica requests) |  |
 | `cpu_hours` | double | Horas de CPU (solo de eventos con métrica cpu_hours) |  |
 | `storage_gb_hours` | double | GB-hora de almacenamiento (solo de eventos con métrica storage_gb_hours) |  |
-| `genai_tokens` | bigint | Tokens de IA generativa consumidos (solo eventos v2) |  |
+| `genai_tokens` | bigint | Tokens de IA generativa consumidos (solo eventos v2; NULL = no medido, no cero) |  |
 | `carbon_kg` | double | Emisiones estimadas en kg de CO2 (solo eventos v2) |  |
 | `org_name` | string | Nombre de la organización |  |
 | `industry` | string | Industria de la organización |  |
@@ -445,7 +446,7 @@ Features diarias: costo, requests, CPU, almacenamiento, tokens y carbono.
 | `cpu_hours` | double | Horas de CPU (solo de eventos con métrica cpu_hours) |  |
 | `storage_gb_hours` | double | GB-hora de almacenamiento (solo de eventos con métrica storage_gb_hours) |  |
 | `requests_events` | bigint | Eventos de requests con valor informado ese día |  |
-| `genai_tokens` | bigint | Tokens de IA generativa consumidos (solo eventos v2) |  |
+| `genai_tokens` | bigint | Tokens de IA generativa consumidos (solo eventos v2; NULL = no medido, no cero) |  |
 | `carbon_kg` | double | Emisiones estimadas en kg de CO2 (solo eventos v2) |  |
 | `carbon_coverage` | double | Fracción de eventos del día con carbon_kg medido |  |
 | `events` | bigint | Cantidad de eventos |  |
@@ -475,7 +476,7 @@ Mart FinOps: uso, requests, costo diario e indicadores de calidad.
 | `requests` | double | Requests (solo de eventos con métrica requests) |  |
 | `cpu_hours` | double | Horas de CPU (solo de eventos con métrica cpu_hours) |  |
 | `storage_gb_hours` | double | GB-hora de almacenamiento (solo de eventos con métrica storage_gb_hours) |  |
-| `genai_tokens` | bigint | Tokens de IA generativa consumidos (solo eventos v2) |  |
+| `genai_tokens` | bigint | Tokens de IA generativa consumidos (solo eventos v2; NULL = no medido, no cero) |  |
 | `carbon_kg` | double | Emisiones estimadas en kg de CO2 (solo eventos v2) |  |
 | `events` | bigint | Cantidad de eventos |  |
 | `resources_active` | bigint | Recursos distintos con uso ese día |  |
@@ -680,6 +681,32 @@ Mart de Soporte: conteos, tasa de SLA incumplido, CSAT promedio y días de resol
 | `csat_open_responses` | bigint | CSAT de tickets sin resolver, incluidos en el promedio |  |
 | `org_name` | string | Nombre de la organización |  |
 | `plan_tier` | string | Plan contratado (free, standard, pro, enterprise) |  |
+| `gold_processed_ts` | timestamp | Momento en que la fila se escribió en Gold | linaje |
+| `gold_run_id` | string | Ejecución de Gold que escribió la fila | linaje |
+
+## gold/genai_tokens_by_org_date
+
+Mart de Producto: tokens y costo estimado del servicio genai por día, con cobertura de la medición.
+
+- **Grano:** Organización × día · **Clave:** `org_id, usage_date` · **Decisión:** D-24
+- **Proceso:** G6 · run_genai.py · **Origen:** `silver/usage_events_enriched`
+- **Clasificación:** confidencial · **Responsable:** Gold y serving (Tomas Lautaro Reymundo)
+- **Física:** 1.131 filas · 1 archivo · 17 KB · partición: —
+
+| Columna | Tipo | Descripción | Nota |
+|---|---|---|---|
+| `org_id` | string | Identificador de la organización cliente |  |
+| `usage_date` | date | Día UTC de uso (partición) |  |
+| `org_name` | string | Nombre de la organización |  |
+| `plan_tier` | string | Plan contratado (free, standard, pro, enterprise) |  |
+| `industry` | string | Industria de la organización |  |
+| `genai_tokens` | bigint | Tokens de IA generativa consumidos (solo eventos v2; NULL = no medido, no cero) |  |
+| `genai_cost_usd` | decimal(18,6) | Costo estimado del servicio genai en el día (suma del costo de sus eventos de uso), decimal exacto |  |
+| `events` | bigint | Cantidad de eventos |  |
+| `token_events` | bigint | Eventos con tokens medidos (los v1 no traen el campo) |  |
+| `tokens_coverage` | double | Eventos con tokens medidos / eventos del día |  |
+| `negative_cost_events` | bigint | Eventos con costo negativo marcado |  |
+| `negative_cost_usd` | decimal(18,6) | Suma de los costos negativos marcados |  |
 | `gold_processed_ts` | timestamp | Momento en que la fila se escribió en Gold | linaje |
 | `gold_run_id` | string | Ejecución de Gold que escribió la fila | linaje |
 
