@@ -31,6 +31,8 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 | D-24 | Mart de Producto `genai_tokens_by_org_date`: días v1 con tokens NULL (no medidos), costo estimado desde los eventos de uso, conciliado con Silver y con el mart FinOps | Aceptada | 2026-11-29 |
 | D-25 | Consultas 3, 4 y 5 en Cassandra: vistas por alcance (`scope` = total u organización) calculadas en Spark, una tabla por consulta | Aceptada | 2026-11-29 |
 | D-26 | Normalización de servicios y regiones en Silver (minúsculas y sin espacios) con verificación de dominio en cada ejecución; sin mapeo de variantes porque no aparece ninguna | Aceptada | 2026-11-30 |
+| D-27 | Modo demo `--muestra` (data/sample/ en un lago aparte, nunca en AstraDB) y plan B de tres niveles para la demostración remota | Aceptada | 2026-11-30 |
+| D-28 | El orden de llegada de los eventos es la fecha de modificación de los archivos de Landing: se registra en cada ejecución y explica las diferencias de `usage_events_live` entre equipos | Aceptada | 2026-11-30 |
 ---
 
 ## D-01 · Entorno de ejecución
@@ -438,3 +440,48 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
   - Hoy `code()` no cambia ningún valor: 0 variantes y 0 valores fuera del dominio. Silver, Gold y Cassandra quedan iguales.
   - El pipeline gana una etapa de unos 20 segundos.
   - Las pruebas de este paquete verifican la normalización en las cuatro rutas que escriben estos códigos en Silver (batch, stream, `resources` y organizaciones). También verifican que la comprobación detecte una variante y un valor fuera del dominio.
+
+## D-27 · Modo demo con la muestra y plan B (entrega final, F-07)
+- **Contexto.** La consigna pide una demostración remota con un dataset reducido y reproducible, logs, capturas y salidas guardadas, y un plan alternativo si fallan los recursos locales, AstraDB o la conectividad (§8.4). El 15/11 se había probado a mano que `data/sample/` (20 filas por CSV y un archivo de eventos) corre de Bronze a Gold. Había dos trabas:
+  - `landing_check` exigía los conteos del dataset completo;
+  - había que cambiar las rutas a mano.
+- **Decisión.**
+  - **`run_pipeline.py --muestra`** corre el mismo pipeline, con los mismos scripts, sobre `data/sample/`, en un lago aparte (`datalake/_muestra/`, ya ignorado por git). El lago completo no se toca: `--clean` de la muestra solo vacía el lago de la muestra.
+    - Como las rutas se fijan al importar `src/common/config.py`, el modo demo vuelve a lanzar el script con `DATALAKE_ROOT` y `LANDING_PATH` en el entorno.
+    - La evidencia va a `evidence/final/f_pipeline_muestra.json`.
+  - **La muestra nunca se carga en AstraDB**, aunque haya credenciales. La carga reemplaza por clave y borra lo que no está en Gold (D-17), así que cargar la muestra dejaría en Cassandra solo sus datos. Las consultas en Astra se muestran sobre la carga del dataset completo.
+  - **`check_common.py --muestra`** compara contra 20 filas por CSV y ninguna mal formada. No exige el conteo de recursos con PII, que es propio del dataset completo.
+  - **Plan B en tres niveles**, en `docs/final/plan_b_demo.md`:
+    1. todo funciona: modo demo en vivo y consultas en el CQL Console;
+    2. AstraDB o Internet no responden: `scripts/run_queries_offline.py` calcula las cinco consultas con Spark sobre Gold y las compara con lo que devolvió Cassandra en `evidence/final/f03_serving.json`;
+    3. falla la máquina: otro integrante corre el modo demo, o se muestra la evidencia guardada, diciendo que es guardada.
+- **Descartado.**
+  - *Usar la muestra en el lago principal*: borraría el lago completo antes de la demo.
+  - *Cargar la muestra en un keyspace aparte de Astra*: otra base que mantener y despertar, para mostrar las mismas consultas sobre 20 filas.
+  - *Grabar un video como plan B*: no permite responder preguntas sobre los datos. Lo guardado (evidencia, capturas, logs) sí.
+- **Consecuencias.**
+  - En esta máquina, la muestra corre completa en unos 6 minutos y 20 segundos: 360 eventos y las 13 etapas en "ok", con AstraDB omitida.
+  - Como la muestra no conserva la integridad referencial (`data/README.md`), hay tickets y eventos de organizaciones que no están en la muestra. Los marts los conservan con el nombre vacío: 14 de 20 filas de soporte y 31 de 38 de GenAI.
+
+## D-28 · Orden de llegada de los eventos (entrega final, F-07)
+- **Contexto.** El stream toma los archivos de `usage_events_stream/` por fecha de modificación, un archivo por micro-lote (D-13). De ese orden depende qué eventos quedan dentro del watermark de 24 horas, es decir, `silver/usage_events_live` y la marca a tiempo / tardío (`arrival_path`) de cada evento. El dataset no trae un orden de llegada: es la fecha en que se copió cada archivo en cada equipo. Se midieron tres órdenes distintos:
+  - **1.428** eventos a tiempo en el equipo de Antonio: entrega 2 y entrega final, mismo resultado en cada ejecución. Las 120 fechas son distintas, pero no siguen el orden de los nombres: el primer archivo por fecha es `events_part_0004.jsonl`
+  - **1.439** con fechas empatadas al milisegundo (archivos copiados en el mismo instante; el orden queda librado al sistema de archivos);
+  - **1.436** con las fechas en el orden de los nombres, el mismo número en dos ejecuciones desde cero.
+  El README de la entrega 2 informaba 1.439 y la evidencia, 1.428.
+- **Decisión.**
+  - **No se modifican las fechas de los archivos de Landing.** Landing es inmutable (D-02), y la fecha de modificación es el dato de llegada que guarda Bronze (`arrival_ts`).
+  - **`check_common.py` registra el orden en cada ejecución**, sin fallar:
+    - cuántos archivos tienen fechas distintas al milisegundo;
+    - si el orden por fecha coincide con el de los nombres;
+    - cuáles son los primeros por fecha.
+    Así, una diferencia entre equipos tiene explicación en la evidencia de cada ejecución.
+  - **Qué depende del orden y qué no:**
+    - *dependen*: `usage_events_live` (filas), la proporción entre eventos a tiempo y tardíos recuperados, y `late_events` en `org_daily_usage_by_service`;
+    - *no dependen*: los 43.200 eventos de Silver, las reglas de calidad (2.038 unidades inferidas y 211 costos negativos), el costo y los requests de cada mart (la huella de Gold es la misma, `144780998816`), los marts nuevos y las cinco consultas.
+- **Descartado.**
+  - *Reescribir las fechas en el orden de los nombres antes de ingerir*: daría el mismo número en todos los equipos, pero cambiaría el dato de llegada de Landing.
+  - *Ordenar por nombre dentro del stream*: el origen de archivos de Spark ordena por fecha de modificación y no tiene otra opción.
+- **Consecuencias.**
+  - La idempotencia no se ve afectada: re-ejecutar en el mismo equipo no vuelve a leer los archivos (checkpoint) y da los mismos números.
+  - Quien siga el README en otro equipo (F-07b) puede obtener otro número de eventos a tiempo, sin que eso sea un error. Lo que tiene que coincidir son los totales que no dependen del orden.
