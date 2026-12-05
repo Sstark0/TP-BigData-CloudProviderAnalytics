@@ -1,10 +1,11 @@
-"""Pruebas del serving en Cassandra (E2-08) con una sesión simulada (tests/fake_cassandra.py).
+"""Pruebas del serving en Cassandra (E2-08 y F-03) con una sesión simulada (tests/fake_cassandra.py).
 
 Ejecutar: python -m unittest tests.test_serving -v
 No se conectan a AstraDB: validan el esquema CQL, los parámetros de los INSERT, la carga desde los workers de
 Spark, el upsert (re-cargar no duplica) y la limpieza de filas que ya no están en Gold.
 """
 import datetime as dt
+import re
 import tempfile
 import unittest
 from decimal import Decimal
@@ -45,20 +46,36 @@ class ServingTests(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
-    def test_schema_file_defines_both_query_first_tables(self):
-        statements = cql_statements(REPO_ROOT / "cql" / "01_schema.cql")
-        self.assertEqual(len(statements), 2)
-        mart, top = statements
-        self.assertIn("PRIMARY KEY ((org_id), usage_date, service)", mart)
-        self.assertIn("PRIMARY KEY ((org_id), window_end_date, cost_rank)", top)
-        for table, cql in (("org_daily_usage_by_service", mart), ("top_services_by_org_14d", top)):
+    def test_schema_file_defines_one_query_first_table_per_query(self):
+        statements = {re.search(r"cloud_analytics\.(\w+)", s).group(1): s
+                      for s in cql_statements(REPO_ROOT / "cql" / "01_schema.cql")}
+        self.assertEqual(list(statements), list(TABLES))                       # mismas tablas, mismo orden
+        for table, cql in statements.items():
+            key = TABLES[table]["key"]
+            self.assertIn(f"PRIMARY KEY (({key[0]}), {', '.join(key[1:])})", cql)
             for column in TABLES[table]["columns"] + ["loaded_at"]:
                 self.assertRegex(cql, rf"\n\s+{column}\s+\w+", f"{table}.{column} no está en el CQL")
 
-    def test_queries_file_has_the_two_queries(self):
+    def test_queries_file_has_the_five_queries_each_on_one_partition(self):
         queries = cql_statements(REPO_ROOT / "cql" / "02_queries.cql")
-        self.assertEqual(len(queries), 2)
-        self.assertTrue(all(q.startswith("SELECT") and "org_id =" in q for q in queries))
+        self.assertEqual(len(queries), 5)
+        for query in queries:
+            table = re.search(r"cloud_analytics\.(\w+)", query).group(1)
+            self.assertTrue(query.startswith("SELECT"))
+            self.assertIn(f"WHERE {TABLES[table]['key'][0]} = ", query)        # siempre una sola partición
+            self.assertNotIn("ALLOW FILTERING", query.upper())
+
+    def test_scope_tables_are_loaded_pruned_and_totaled_by_scope(self):
+        def row(scope, day, tickets):
+            r = {c: None for c in TABLES["support_daily_by_scope"]["columns"]}
+            r.update(scope=scope, ticket_date=day, tickets=tickets, gold_run_id="r1")
+            return r
+        write_rows(self.session, [row("all", D, 5), row("org_1", D, 2), row("org_1", D - dt.timedelta(days=1), 3)],
+                   "support_daily_by_scope")
+        totals = partition_totals(self.session, "support_daily_by_scope", ["all", "org_1"], "tickets")
+        self.assertEqual(totals, {"all": (1, Decimal(5)), "org_1": (2, Decimal(5))})
+        gold = self.spark.createDataFrame([("all", D), ("org_1", D)], "scope string, ticket_date date")
+        self.assertEqual(prune_stale(self.session, gold, "support_daily_by_scope"), 1)   # el día anterior de org_1
 
     def test_insert_and_params_match(self):
         cql = insert_cql("org_daily_usage_by_service", "ks")

@@ -1,7 +1,7 @@
 {
-  "generado_utc": "2026-11-29T21:34:38Z",
-  "tablas": 27,
-  "columnas": 415,
+  "generado_utc": "2026-11-30T01:55:43Z",
+  "tablas": 33,
+  "columnas": 448,
   "columnas_sin_descripcion": [],
   "por_clasificacion": {
     "interna": [
@@ -30,9 +30,15 @@
       "quarantine/source=support_tickets_silver",
       "gold/tickets_by_org_date",
       "gold/genai_tokens_by_org_date",
+      "gold/support_daily_by_scope",
+      "gold/revenue_by_scope_month",
+      "gold/genai_daily_by_scope",
       "gold/cost_anomaly_mart",
       "cassandra/cloud_analytics.org_daily_usage_by_service",
-      "cassandra/cloud_analytics.top_services_by_org_14d"
+      "cassandra/cloud_analytics.top_services_by_org_14d",
+      "cassandra/cloud_analytics.support_daily_by_scope",
+      "cassandra/cloud_analytics.revenue_by_scope_month",
+      "cassandra/cloud_analytics.genai_daily_by_scope"
     ],
     "personal": [
       "bronze/users"
@@ -304,6 +310,39 @@
       "owner": "Gold y serving"
     },
     {
+      "name": "gold/support_daily_by_scope",
+      "layer": "Gold",
+      "grain": "Alcance × día",
+      "rows": 1059,
+      "files": 1,
+      "bytes": 8645,
+      "partition": "—",
+      "classification": "confidencial",
+      "owner": "Gold y serving"
+    },
+    {
+      "name": "gold/revenue_by_scope_month",
+      "layer": "Gold",
+      "grain": "Alcance × mes",
+      "rows": 243,
+      "files": 1,
+      "bytes": 11047,
+      "partition": "—",
+      "classification": "confidencial",
+      "owner": "Gold y serving"
+    },
+    {
+      "name": "gold/genai_daily_by_scope",
+      "layer": "Gold",
+      "grain": "Alcance × día",
+      "rows": 1191,
+      "files": 1,
+      "bytes": 16929,
+      "partition": "—",
+      "classification": "confidencial",
+      "owner": "Gold y serving"
+    },
+    {
       "name": "gold/cost_anomaly_mart",
       "layer": "Gold",
       "grain": "Organización × día × servicio",
@@ -329,6 +368,39 @@
       "name": "cassandra/cloud_analytics.top_services_by_org_14d",
       "layer": "Serving",
       "grain": "Organización × fin de ventana × posición",
+      "rows": null,
+      "files": null,
+      "bytes": null,
+      "partition": null,
+      "classification": "confidencial",
+      "owner": "Gold y serving"
+    },
+    {
+      "name": "cassandra/cloud_analytics.support_daily_by_scope",
+      "layer": "Serving",
+      "grain": "Alcance × día",
+      "rows": null,
+      "files": null,
+      "bytes": null,
+      "partition": null,
+      "classification": "confidencial",
+      "owner": "Gold y serving"
+    },
+    {
+      "name": "cassandra/cloud_analytics.revenue_by_scope_month",
+      "layer": "Serving",
+      "grain": "Alcance × mes",
+      "rows": null,
+      "files": null,
+      "bytes": null,
+      "partition": null,
+      "classification": "confidencial",
+      "owner": "Gold y serving"
+    },
+    {
+      "name": "cassandra/cloud_analytics.genai_daily_by_scope",
+      "layer": "Serving",
+      "grain": "Alcance × día",
       "rows": null,
       "files": null,
       "bytes": null,

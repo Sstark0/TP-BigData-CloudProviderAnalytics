@@ -1,6 +1,6 @@
 # Catálogo de datos (diccionario preliminar)
 
-**Generado:** 2026-11-29T21:34:38Z con `python scripts/build_catalog.py` · **No editar a mano:** las descripciones están en `src/common/catalog.py` y las cifras salen del lago.
+**Generado:** 2026-11-30T01:55:43Z con `python scripts/build_catalog.py` · **No editar a mano:** las descripciones están en `src/common/catalog.py` y las cifras salen del lago.
 
 Clasificación: **interna** (operativo, sin datos personales ni financieros por cliente) · **confidencial** (información comercial o financiera de clientes) · **personal** (identifica a una persona). Responsables: roles de `docs/entrega2/plan_trabajo.md` §1. Gobierno: [`gobierno.md`](../entrega2/gobierno.md).
 
@@ -32,9 +32,15 @@ Clasificación: **interna** (operativo, sin datos personales ni financieros por 
 | [`quarantine/source=support_tickets_silver`](#quarantinesourcesupport_tickets_silver) | Silver | Ticket × regla | 212 | dt | confidencial | Batch y calidad |
 | [`gold/tickets_by_org_date`](#goldtickets_by_org_date) | Gold | Organización × día × severidad | 984 | — | confidencial | Gold y serving |
 | [`gold/genai_tokens_by_org_date`](#goldgenai_tokens_by_org_date) | Gold | Organización × día | 1.131 | — | confidencial | Gold y serving |
+| [`gold/support_daily_by_scope`](#goldsupport_daily_by_scope) | Gold | Alcance × día | 1.059 | — | confidencial | Gold y serving |
+| [`gold/revenue_by_scope_month`](#goldrevenue_by_scope_month) | Gold | Alcance × mes | 243 | — | confidencial | Gold y serving |
+| [`gold/genai_daily_by_scope`](#goldgenai_daily_by_scope) | Gold | Alcance × día | 1.191 | — | confidencial | Gold y serving |
 | [`gold/cost_anomaly_mart`](#goldcost_anomaly_mart) | Gold | Organización × día × servicio | 11.050 | usage_date | confidencial | Batch y calidad |
 | [`cassandra/cloud_analytics.org_daily_usage_by_service`](#cassandracloud_analyticsorg_daily_usage_by_service) | Serving | Organización × día × servicio | — | — | confidencial | Gold y serving |
 | [`cassandra/cloud_analytics.top_services_by_org_14d`](#cassandracloud_analyticstop_services_by_org_14d) | Serving | Organización × fin de ventana × posición | — | — | confidencial | Gold y serving |
+| [`cassandra/cloud_analytics.support_daily_by_scope`](#cassandracloud_analyticssupport_daily_by_scope) | Serving | Alcance × día | — | — | confidencial | Gold y serving |
+| [`cassandra/cloud_analytics.revenue_by_scope_month`](#cassandracloud_analyticsrevenue_by_scope_month) | Serving | Alcance × mes | — | — | confidencial | Gold y serving |
+| [`cassandra/cloud_analytics.genai_daily_by_scope`](#cassandracloud_analyticsgenai_daily_by_scope) | Serving | Alcance × día | — | — | confidencial | Gold y serving |
 
 ## bronze/customers_orgs
 
@@ -710,6 +716,75 @@ Mart de Producto: tokens y costo estimado del servicio genai por día, con cober
 | `gold_processed_ts` | timestamp | Momento en que la fila se escribió en Gold | linaje |
 | `gold_run_id` | string | Ejecución de Gold que escribió la fila | linaje |
 
+## gold/support_daily_by_scope
+
+Consulta 3: tickets críticos y tasa de SLA incumplido por día, total y por organización.
+
+- **Grano:** Alcance × día · **Clave:** `scope, ticket_date` · **Decisión:** D-25
+- **Proceso:** G7 · run_serving_views.py · **Origen:** `gold/tickets_by_org_date`
+- **Clasificación:** confidencial · **Responsable:** Gold y serving (Tomas Lautaro Reymundo)
+- **Física:** 1.059 filas · 1 archivo · 8 KB · partición: —
+
+| Columna | Tipo | Descripción | Nota |
+|---|---|---|---|
+| `scope` | string | Alcance de la fila: 'all' (todas las organizaciones) o un org_id |  |
+| `ticket_date` | date | Día de creación de los tickets (columna date del diseño de la consigna) |  |
+| `scope_name` | string | Qué representa la fila: 'Todas las organizaciones' o el nombre de la organización |  |
+| `tickets` | bigint | Cantidad de tickets |  |
+| `critical_tickets` | bigint | Tickets de severidad critical |  |
+| `tickets_sla_breached` | bigint | Tickets que incumplieron el SLA |  |
+| `critical_sla_breached` | bigint | Tickets critical que incumplieron el SLA |  |
+| `sla_breach_rate` | double | Tickets que incumplieron el SLA / tickets |  |
+| `critical_sla_breach_rate` | double | Tickets critical con SLA incumplido / tickets critical (NULL si no hubo críticos) |  |
+| `gold_processed_ts` | timestamp | Momento en que la fila se escribió en Gold | linaje |
+| `gold_run_id` | string | Ejecución de Gold que escribió la fila | linaje |
+
+## gold/revenue_by_scope_month
+
+Consulta 4: revenue mensual en USD con créditos e impuestos, total y por organización.
+
+- **Grano:** Alcance × mes · **Clave:** `scope, month` · **Decisión:** D-25
+- **Proceso:** G7 · run_serving_views.py · **Origen:** `gold/revenue_by_org_month`
+- **Clasificación:** confidencial · **Responsable:** Gold y serving (Tomas Lautaro Reymundo)
+- **Física:** 243 filas · 1 archivo · 11 KB · partición: —
+
+| Columna | Tipo | Descripción | Nota |
+|---|---|---|---|
+| `scope` | string | Alcance de la fila: 'all' (todas las organizaciones) o un org_id |  |
+| `month` | date | Mes facturado (primer día del mes) |  |
+| `scope_name` | string | Qué representa la fila: 'Todas las organizaciones' o el nombre de la organización |  |
+| `invoices` | bigint | Cantidad de facturas |  |
+| `organizations` | bigint | Organizaciones distintas que aportan a la fila |  |
+| `subtotal_usd` | decimal(18,6) | Subtotal convertido a USD con la tasa aplicada |  |
+| `credits_usd` | decimal(18,6) | Créditos convertidos a USD (0 si no se informaron) |  |
+| `taxes_usd` | decimal(18,6) | Impuestos convertidos a USD |  |
+| `revenue_usd` | decimal(18,6) | Revenue en USD: (subtotal − créditos + impuestos) × tasa aplicada |  |
+| `gold_processed_ts` | timestamp | Momento en que la fila se escribió en Gold | linaje |
+| `gold_run_id` | string | Ejecución de Gold que escribió la fila | linaje |
+
+## gold/genai_daily_by_scope
+
+Consulta 5: tokens y costo estimado de genai por día, total y por organización.
+
+- **Grano:** Alcance × día · **Clave:** `scope, usage_date` · **Decisión:** D-25
+- **Proceso:** G7 · run_serving_views.py · **Origen:** `gold/genai_tokens_by_org_date`
+- **Clasificación:** confidencial · **Responsable:** Gold y serving (Tomas Lautaro Reymundo)
+- **Física:** 1.191 filas · 1 archivo · 17 KB · partición: —
+
+| Columna | Tipo | Descripción | Nota |
+|---|---|---|---|
+| `scope` | string | Alcance de la fila: 'all' (todas las organizaciones) o un org_id |  |
+| `usage_date` | date | Día UTC de uso (partición) |  |
+| `scope_name` | string | Qué representa la fila: 'Todas las organizaciones' o el nombre de la organización |  |
+| `genai_tokens` | bigint | Tokens de IA generativa consumidos (solo eventos v2; NULL = no medido, no cero) |  |
+| `genai_cost_usd` | decimal(18,6) | Costo estimado del servicio genai en el día (suma del costo de sus eventos de uso), decimal exacto |  |
+| `organizations` | bigint | Organizaciones distintas que aportan a la fila |  |
+| `events` | bigint | Cantidad de eventos |  |
+| `token_events` | bigint | Eventos con tokens medidos (los v1 no traen el campo) |  |
+| `tokens_coverage` | double | Eventos con tokens medidos / eventos del día |  |
+| `gold_processed_ts` | timestamp | Momento en que la fila se escribió en Gold | linaje |
+| `gold_run_id` | string | Ejecución de Gold que escribió la fila | linaje |
+
 ## gold/cost_anomaly_mart
 
 Score y flags de anomalía de costo, con contexto y método.
@@ -766,5 +841,32 @@ Consulta 2: Top-N servicios por costo en los últimos 14 días.
 
 - **Grano:** Organización × fin de ventana × posición · **Clave:** `PRIMARY KEY ((org_id), window_end_date, cost_rank)` · **Decisión:** D-17
 - **Proceso:** V1 · run_serving_astra.py · **Origen:** `gold/top_services_by_org_14d`
+- **Clasificación:** confidencial · **Responsable:** Gold y serving (Tomas Lautaro Reymundo)
+- **Columnas:** las mismas que la tabla de Gold de origen, más `loaded_at` (esquema en `cql/01_schema.cql`).
+
+## cassandra/cloud_analytics.support_daily_by_scope
+
+Consulta 3: tickets críticos y tasa de SLA incumplido por día.
+
+- **Grano:** Alcance × día · **Clave:** `PRIMARY KEY ((scope), ticket_date)` · **Decisión:** D-25
+- **Proceso:** V1 · run_serving_astra.py · **Origen:** `gold/support_daily_by_scope`
+- **Clasificación:** confidencial · **Responsable:** Gold y serving (Tomas Lautaro Reymundo)
+- **Columnas:** las mismas que la tabla de Gold de origen, más `loaded_at` (esquema en `cql/01_schema.cql`).
+
+## cassandra/cloud_analytics.revenue_by_scope_month
+
+Consulta 4: revenue mensual en USD con créditos e impuestos.
+
+- **Grano:** Alcance × mes · **Clave:** `PRIMARY KEY ((scope), month)` · **Decisión:** D-25
+- **Proceso:** V1 · run_serving_astra.py · **Origen:** `gold/revenue_by_scope_month`
+- **Clasificación:** confidencial · **Responsable:** Gold y serving (Tomas Lautaro Reymundo)
+- **Columnas:** las mismas que la tabla de Gold de origen, más `loaded_at` (esquema en `cql/01_schema.cql`).
+
+## cassandra/cloud_analytics.genai_daily_by_scope
+
+Consulta 5: tokens y costo estimado de genai por día.
+
+- **Grano:** Alcance × día · **Clave:** `PRIMARY KEY ((scope), usage_date)` · **Decisión:** D-25
+- **Proceso:** V1 · run_serving_astra.py · **Origen:** `gold/genai_daily_by_scope`
 - **Clasificación:** confidencial · **Responsable:** Gold y serving (Tomas Lautaro Reymundo)
 - **Columnas:** las mismas que la tabla de Gold de origen, más `loaded_at` (esquema en `cql/01_schema.cql`).
