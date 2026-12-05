@@ -181,7 +181,7 @@ Los parámetros nuevos:
 - **Entorno validado:** WSL2 (Ubuntu) con Python 3.11, Java 17, PySpark 3.5.3 y `cassandra-driver` 3.30.1 (`evidence/final/f_pipeline_run.json`).
 - **Pipeline completo** (`--clean --tests`): unos 15 minutos, de los cuales unos 3 son de pruebas, 7 de construcción del lago y 6 de carga en AstraDB.
 - **Idempotencia:** una re-ejecución sin `--clean` no cambia ninguna de las 37 métricas, incluidas las 5 tablas de Cassandra (`evidence/final/f_idempotency.json`).
-- **Modo demo:** `--muestra` tarda unos 6 minutos y nunca carga AstraDB (D-27).
+- **Modo demo:** `--muestra` tarda unos 5 minutos (6:20 en la corrida de la evidencia y 4:31 en el ensayo del 05/12) y nunca carga AstraDB (D-27). Guion con el tiempo de cada etapa: [`guion_demo.md`](guion_demo.md).
 - **Plan B:** [`plan_b_demo.md`](plan_b_demo.md).
 - **Orden de llegada:** el único resultado que puede variar entre equipos es cuántos eventos llegan "a tiempo" a la vista reciente. Depende del orden de las fechas de los archivos de Landing: 1.428 en el equipo de referencia. Los totales, los marts y las consultas no cambian (D-28).
 - **Puesta en marcha:** [README](../../README.md#quickstart).
@@ -198,3 +198,13 @@ Los parámetros nuevos:
 | Sin alertas | Un fallo o una anomalía alta se ve en el registro, pero nadie recibe aviso | Notificación al fallar una etapa y ante anomalías de severidad alta |
 | Un solo token de AstraDB por persona, con permiso de escritura | El consumo usa el mismo permiso que la carga | Token de solo lectura para consultas, con expiración |
 | Las anomalías se evalúan contra spikes conocidos del dataset, no contra etiquetas reales | Las métricas de G3 son una referencia | Validar con casos etiquetados por el área de FinOps |
+
+### Deuda técnica
+
+Son decisiones que simplificaron el MVP y que habría que revisar antes de crecer en volumen o en fuentes.
+
+| Deuda | Por qué se aceptó | Próximo paso |
+|---|---|---|
+| Cada corrida recalcula Silver y Gold completos (`replace_table`); no hay procesamiento incremental | Con 43.200 eventos el recálculo tarda unos minutos y hace la idempotencia trivial: el resultado no depende de corridas anteriores (D-20) | Un formato transaccional (Delta Lake o Iceberg) con `MERGE` por partición de fecha |
+| `cost_anomaly_mart` está en Gold pero no se sirve en Cassandra | La consigna pide cinco consultas desde Cassandra y ninguna es de anomalías; el mart se consulta con Spark | Una tabla query-first de anomalías por organización y fecha, si FinOps la necesita en el serving |
+| Un campo nuevo en los eventos (una versión 3 del esquema) se ignoraría sin aviso | El esquema explícito evita inferir tipos de datos sucios (D-02); el costo es que lo que no está en el esquema no se lee | Comparar las claves de cada JSON con el esquema y registrar los campos desconocidos ([`evolucion_esquema.md`](evolucion_esquema.md) §4) |

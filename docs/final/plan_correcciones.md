@@ -35,7 +35,7 @@ Adicional a aquello marcado en la devolución, existen determinados aspectos que
 |---|---|---|---|---|---|---|
 | PF-01 | Resolver la normalización a USD y la semántica de signos de la facturación | P-05, D-08, D-09 | Batch y calidad | 28/11 | D-08 y D-09 en Aceptada; D-22 | Hecho (F-02a) |
 | PF-02 | Que otra persona del equipo ejecute el pipeline desde cero siguiendo el README | Criterio de cierre de E2-12 | Streaming (Agustín) | 03/12 | `evidence/final/f_pipeline_run_<nombre>.json` | Pendiente |
-| PF-03 | Validar Colab o declararlo fuera de alcance | P-04, D-01 | Plataforma y gobierno | 30/11 | D-01 actualizada. Si no se validó al 30/11, queda fuera de alcance: WSL2 es el entorno equivalente validado | Pendiente |
-| PF-04 | Que el seguimiento coincida con el historial del repositorio. En E2, §6 asignó como "Responsable" a quien no escribió el paquete, y los paquetes no se integraron por PR | Revisión propia del historial de E2 | Líder técnico | 28/11 | [`plan_trabajo.md`](plan_trabajo.md) §5 con columnas Autor y Aprobó, y PR integrados desde GitHub | En curso |
+| PF-03 | Validar Colab o declararlo fuera de alcance | P-04, D-01 | Plataforma y gobierno | 30/11 | D-01 actualizada. Si no se validó al 30/11, queda fuera de alcance: WSL2 es el entorno equivalente validado | Hecho: fuera de alcance (D-01, cierre del 05/12) |
+| PF-04 | Que el seguimiento coincida con el historial del repositorio. En E2, §6 asignó como "Responsable" a quien no escribió el paquete, y los paquetes no se integraron por PR | Revisión propia del historial de E2 | Líder técnico | 28/11 | [`plan_trabajo.md`](plan_trabajo.md) §5 con columnas Autor y Aprobó, y PR integrados desde GitHub | En curso: PR #3 a #10 abiertos el 04/12 |
 
 La evidencia de cada entrada está en la ruta indicada; esta tabla solo la resume.

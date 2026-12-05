@@ -25,7 +25,7 @@ ejecución real y la decisión que lo justifica.
 | Calidad, quarantine, metadatos, linaje, responsabilidades, seguridad y observabilidad | [`gobierno.md`](gobierno.md), `src/common/catalog.py`, `scripts/trace_lineage.py` | `quarantine/source=*`, `e2_11_linaje_ejemplo.json`, `f06_normalizacion.json` | D-15, D-21, D-26 |
 | Configuración externalizada, manejo de errores, idempotencia, pruebas y limpieza/reinicio | `config/.env.example`, `src/common/config.py`, `run_pipeline.py --clean`, `check_idempotency.py`, `tests/` | `f_idempotency.json` (37 de 37 métricas iguales), `f_pipeline_rerun.json` | D-01, D-19, D-20 |
 | Documentación técnica y presentación ejecutiva | `docs/final/`, `README.md`, presentación (F-09) | Esta matriz, sección 5 | — |
-| Demostración remota reproducible y defensa con todos los integrantes | `run_pipeline.py --muestra`, `scripts/run_queries_offline.py`, [`plan_b_demo.md`](plan_b_demo.md), guías de [`defensa/`](defensa/) | `f_pipeline_muestra.json` | D-27 |
+| Demostración remota reproducible y defensa con todos los integrantes | `run_pipeline.py --muestra`, `scripts/run_queries_offline.py`, [`guion_demo.md`](guion_demo.md), [`plan_b_demo.md`](plan_b_demo.md), guías de [`defensa/`](defensa/README.md) | `f_pipeline_muestra.json`, tiempos del ensayo en `guion_demo.md` | D-27 |
 
 ## 2. Capacidades técnicas (consigna §4)
 

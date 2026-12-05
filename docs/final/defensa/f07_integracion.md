@@ -25,7 +25,7 @@ Además explica por qué la cantidad de eventos "a tiempo" cambia entre equipos.
    - Por qué no duplica: el stream sigue desde su checkpoint, Silver y Gold se reescriben completos, y Cassandra reemplaza por clave y borra lo que ya no está en Gold.
 3. **Modo demo** (`--muestra`).
    - El mismo pipeline, con los mismos scripts, sobre `data/sample/` y en un lago aparte (`datalake/_muestra/`).
-   - Tarda unos 6 minutos y no toca el lago completo.
+   - Tarda unos 5 minutos (6:20 en la evidencia, 4:31 en el ensayo del 05/12) y no toca el lago completo.
    - **Nunca carga AstraDB**: la carga borra de Cassandra lo que no está en Gold, así que cargar la muestra borraría los datos completos. Hay una prueba que lo verifica aun con credenciales.
 4. **Plan B** (`docs/final/plan_b_demo.md`), en tres niveles:
    - todo funciona;
@@ -33,7 +33,7 @@ Además explica por qué la cantidad de eventos "a tiempo" cambia entre equipos.
    - falla la máquina: otro integrante corre el modo demo, o se muestra la evidencia guardada, diciendo que es guardada.
 5. **El orden de llegada** (D-28).
    - El stream lee los archivos de eventos por fecha de modificación, y esa fecha depende de cómo se copió el dataset en cada equipo.
-   - Por eso los eventos a tiempo fueron 1.428 en el equipo de referencia (el que genero `f_pipeline_run.json`), 1.436 con las fechas en orden de nombre y 1.439 con fechas empatadas.
+   - Por eso los eventos a tiempo fueron 1.428 en el equipo de referencia (el que generó `f_pipeline_run.json`), 1.436 con las fechas en orden de nombre y 1.439 con fechas empatadas.
    - No cambian los 43.200 eventos, ni los costos, ni los marts, ni las consultas: las cinco consultas calculadas en otro equipo dieron igual a lo que devolvió Cassandra.
    - El control de Landing ahora registra ese orden en cada ejecución.
 
@@ -42,7 +42,7 @@ Además explica por qué la cantidad de eventos "a tiempo" cambia entre equipos.
 ```bash
 git fetch && git switch f/07-integracion
 python -m unittest tests.test_pipeline tests.test_landing_check -v
-python scripts/run_pipeline.py --muestra --clean        # unos 6 minutos; al final, "serving_astra omitida: --muestra"
+python scripts/run_pipeline.py --muestra --clean        # unos 5 minutos; al final, "serving_astra omitida: --muestra"
 python scripts/run_queries_offline.py                   # cinco consultas, todas "igual a ... Cassandra: True"
 ```
 

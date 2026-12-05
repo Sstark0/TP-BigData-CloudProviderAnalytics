@@ -1,58 +1,72 @@
-PRIMERA ENTREGA E1 · CLOUD PROVIDER ANALYTICS
-Big Data · ITBA · 2C 2026
-Diseño v1.1 y revisión de reproducibilidad del 05/10/2026
+ENTREGA FINAL · CLOUD PROVIDER ANALYTICS
+Big Data (72.80) · ITBA · 2C 2026 · Grupo 10
+Entrega: lunes 07/12/2026, 21:30 · Defensa oral remota
 
 DÓNDE REVISAR EL TRABAJO
 
-Documento principal: docs/entrega1/diseno_integrado.pdf.
-El PDF de seis páginas integra diseño, arquitectura, matriz de los 12 requisitos y plan inicial. El Markdown y el DOCX editable están en la misma carpeta.
+Repositorio: https://github.com/Sstark0/TP-BigData-CloudProviderAnalytics
+Se evalúa la rama main. El correo de entrega indica el commit exacto de main que corresponde a esta entrega.
 
-Repositorio del equipo:
-https://github.com/Sstark0/TP-BigData-CloudProviderAnalytics
+Para empezar:
+- README.md: objetivo, arquitectura, Quickstart, salida esperada, pruebas y limitaciones.
+- docs/final/matriz_requisitos.md: cada requisito de la consigna con el componente que lo cumple y su evidencia.
+- docs/final/arquitectura_final.md: arquitectura implementada v3.0.
 
-Esta revisión parte del commit e04b00b3078ec5d26041b849890cfe3807cbb570 e incorpora el diseño v1.1 y correcciones de reproducibilidad. Para identificar una versión entregada, registrar el enlace al commit que contenga estos archivos. Un PR abierto no equivale a una actualización de main.
+La guía de la entrega 1 se conserva en docs/entrega1/LEER_PRIMERO_ENTREGA1.txt.
 
-LOS CINCO ARTEFACTOS DE LA CONSIGNA §5.3
+LOS SEIS ARTEFACTOS DE LA CONSIGNA §7.5
 
-- Diseño: docs/entrega1/diseno_integrado.pdf y .md.
-- Repositorio: código, muestras, README, configuración y evidencia versionada.
-- Arquitectura v1: docs/entrega1/arquitectura.svg, .png y .mmd editable.
-- Matriz: PDF §7 y docs/entrega1/matriz_requisitos.md.
-- Plan inicial: PDF §8 y docs/entrega1/plan_inicial.md.
+- Repositorio definitivo: código (src/, scripts/), notebooks/, configuración sin credenciales (config/.env.example),
+  pruebas (tests/), CQL (cql/), muestra de datos (data/sample/) y evidencia (evidence/final/).
+- README Quickstart: README.md. Requisitos y versiones, instalación, configuración de AstraDB, ejecución completa,
+  pruebas, limpieza, modo demo y problemas frecuentes. Lo ejecutó desde cero otro integrante (F-07b).
+- Documentación técnica: docs/final/ (arquitectura, catálogo de datos, gobierno y linaje, evolución de esquema,
+  modelo de serving) y DECISIONS.md (D-01 a D-28, con alternativas y consecuencias).
+- Presentación ejecutiva: docs/final/presentacion_ejecutiva.pdf.
+- Video explicativo: enlazado desde README.md.
+- Defensa oral remota: guion de la demo en docs/final/guion_demo.md, plan B en docs/final/plan_b_demo.md y guías de
+  defensa por paquete en docs/final/defensa/.
 
-La consigna no exige cinco cargas separadas. El DOCX es una copia editable adicional. El dataset completo del docente no se versiona: data/README.md explica cómo colocarlo. E1 presenta diseño y exploración; el pipeline productivo batch/streaming/Cassandra se implementará en E2 y la final.
+COBERTURA DEL CHECKLIST FINAL DE LA CONSIGNA §9.3
 
-FECHA, HORA Y CANAL
+Pipeline completo batch y streaming: scripts/run_pipeline.py, 14 etapas; evidence/final/f_pipeline_run.json.
+Data Lake y arquitectura final consistentes: docs/final/arquitectura_final.md y docs/diagramas/arquitectura_final.svg.
+Marts Gold para los dominios requeridos: arquitectura_final.md §4; evidence/final/f02_revenue.json,
+  f02b_tickets.json y f02c_genai.json.
+Cinco consultas desde Cassandra/AstraDB: cql/01_schema.cql y cql/02_queries.cql; evidence/final/f03_serving.json
+  (las cinco iguales a Spark) y capturas en evidence/final/capturas/.
+Analítica: cost_anomaly_mart (z robusto con MAD); D-18.
+Calidad, quarantine, metadatos, linaje, seguridad y observabilidad: docs/final/gobierno.md y catalogo_datos.md;
+  scripts/trace_lineage.py.
+Idempotencia, pruebas, configuración externa y manejo de errores: evidence/final/f_idempotency.json (37 de 37
+  métricas iguales, incluidas las cinco tablas de Cassandra); 125 pruebas en tests/; config/.env.example; D-19.
+Repositorio sin secretos: el token y el Secure Connect Bundle de AstraDB viven en ~/.astra/, fuera del repositorio.
+README Quickstart validado desde un entorno limpio: F-07b, evidence/final/f07b_validacion_readme.md.
+Documentación técnica y diccionario de datos: docs/final/ y docs/final/catalogo_datos.md (33 tablas, 448 columnas).
+Presentación ejecutiva: docs/final/presentacion_ejecutiva.pdf.
+Video explicativo: enlace en README.md.
+Demostración y defensa: docs/final/guion_demo.md y docs/final/plan_b_demo.md.
 
-La revisión se preparó para la primera entrega indicada para el 05/10. La consigna original conserva el 28/09/2026 a las 18:30; ese horario no confirma la hora de la reprogramación. Confirmar hora y canal en el aviso oficial o con el equipo antes de enviar. La publicación en GitHub no constituye por sí sola un envío al docente.
+REPRODUCIR
+
+Seguir el Quickstart de README.md en Linux o WSL2 con Python 3.11 y Java 17:
+  python scripts/run_pipeline.py --clean --tests --operador "<nombre>"
+Corre las pruebas y las 14 etapas en unos 15 minutos. Sin credenciales de AstraDB, la etapa de serving se saltea y
+queda registrada; el resto corre igual.
+
+Demo con la muestra, en un lago aparte y sin tocar AstraDB:
+  python scripts/run_pipeline.py --muestra --clean
+Las cinco consultas sin AstraDB, comparadas con lo que devolvió Cassandra:
+  python scripts/run_queries_offline.py
+
+El dataset completo no se versiona: data/README.md explica cómo colocarlo. Lo único que puede variar entre equipos
+es cuántos eventos llegan "a tiempo" a la vista reciente, porque depende del orden de las fechas de los archivos de
+Landing (D-28). Los totales, los marts y las consultas no cambian.
 
 ÚLTIMA COMPROBACIÓN ANTES DE ENVIAR
 
-- Revisar que figuren los cinco integrantes correctos en el PDF.
-- Confirmar hora y canal actuales.
-- Comprobar que el enlace o commit compartido contiene esta revisión y es accesible al docente.
-- Adjuntar el PDF u otros archivos si el canal lo requiere.
-- Guardar constancia de entrega o recepción.
-
-COBERTURA DEL CHECKLIST E1 DE LA CONSIGNA §9.1
-
-Documento de diseño: PDF, Markdown y DOCX editables/versionados.
-Repositorio accesible: comprobar el commit o rama efectivamente compartidos.
-Caso y objetivos medibles: PDF §1.
-5V: PDF §2.
-Inventario y perfil: PDF §3; inventario, notebook y perfil incluidos.
-Arquitectura y patrón: PDF §4; SVG/PNG/Mermaid.
-Zonas del lago: PDF §5.
-Flujos batch y streaming: PDF §4.
-MapReduce: PDF §6.
-Matriz: PDF §7 y archivo independiente.
-Supuestos, riesgos, mitigaciones y esfuerzo: PDF §8; plan y DECISIONS.md.
-Evidencia mínima: evidence/entrega1/, notebook ejecutado del 02/10 y verificaciones fechadas del 04/10 y 05/10.
-
-REPRODUCIR LA EXPLORACIÓN
-
-Seguir README.md: Python 3.11, Java 17 y requirements.txt. Desde la raíz ejecutar python scripts/run_exploration.py. LANDING_PATH puede señalar el dataset externo; EVIDENCE_DIR puede señalar una carpeta externa para guardar perfil y notebook ejecutado en su subcarpeta entrega1/.
-
-El dataset completo reproduce los hallazgos documentados. La muestra versionada permite una prueba de ejecución, pero no conserva integridad referencial ni reproduce los totales. Usar un destino de evidencia separado cuando se trabaja con la muestra.
-
-El 05/10 pasaron las 19 celdas funcionales en proceso Python directo con Spark tanto sobre el dataset completo como sobre la muestra; también pasaron cuatro pruebas de regresión. Jupyter quedó bloqueado al iniciar el kernel por ZeroMQ, antes de ejecutar celdas; Colab no se validó. Detalles y límites: evidence/entrega1/VERIFICACION_2026-10-05.md y regresiones_2026-10-05.json.
+- final integrada en main antes de las 18:00 del 07/12, con todos los PR aprobados por un integrante distinto del autor.
+- docs/final/presentacion_ejecutiva.pdf en main y el enlace al video en README.md.
+- git diff del commit entregado sin tokens: git log -p | grep -cE "AstraCS:[A-Za-z]+:[0-9a-f]{20,}" da 0.
+- El enlace al commit de main abre sin iniciar sesión (el repositorio es público).
+- Correo al docente con el enlace al repositorio y al commit; guardar la constancia de envío.

@@ -1,6 +1,6 @@
 # Plan de trabajo · Entrega final
 
-**Versión:** 1.0 · **Fecha:** 28/11/2026 · **Entrega:** lunes 07/12/2026, 21:30 · **Congelamiento de alcance:** viernes 04/12
+**Versión:** 1.1 · **Fecha:** 28/11/2026 · **Seguimiento actualizado:** 05/12/2026 · **Entrega:** lunes 07/12/2026, 21:30 · **Congelamiento de alcance:** viernes 04/12
 
 Parte del backlog de la entrega 2 ([`docs/entrega2/backlog.md`](../entrega2/backlog.md)) y de las correcciones de
 [`plan_correcciones.md`](plan_correcciones.md). 
@@ -78,17 +78,20 @@ Se actualiza al abrir y al integrar cada PR. Estado: Pendiente · En curso · En
 
 | ID | Aprobó | Estado | Horas reales | Fecha de cierre | PR |
 |---|---|---|---:|---|---|
-| F-02a | Stephanie (pendiente) | En revisión | | | |
-| F-01 | Gianluca (pendiente) | En revisión | | | |
-| F-02b | Tomas | Pendiente | | | |
-| F-02c | Agustín | Pendiente | | | |
-| F-03 | Tomas | Pendiente | | | |
-| F-06 | Stephanie | Pendiente | | | |
-| F-07 | Gianluca | Pendiente | | | |
-| F-07b| Antonio | Pendiente | | | |
-| F-05 | Gianluca | Pendiente | | | |
-| F-09 | Todos | Pendiente | | | |
+| F-02a | Stephanie (pendiente) | En revisión | | | #3 |
+| F-01 | Gianluca (pendiente) | En revisión | | | #4 |
+| F-02b | Tomas (pendiente) | En revisión | | | #5 |
+| F-02c | Agustín (pendiente) | En revisión | | | #6 |
+| F-03 | Tomas (pendiente) | En revisión | | | #7 |
+| F-06 | Stephanie (pendiente) | En revisión | | | #8 |
+| F-07 | Gianluca (pendiente) | En revisión | | | #9 |
+| F-07b | Antonio | Pendiente: se ejecuta sobre `final` con F-07 integrado | | | |
+| F-05 | Gianluca (pendiente) | En revisión | | | #10 y el PR de cierre (`f/05b-cierre`) |
+| F-09 | Todos | En curso: presentación corregida, guion con la demo y ensayo de la demo del 05/12 | | | |
 | F-10 | Gianluca | Pendiente | | | |
+
+Los PR se abrieron el 04/12, encadenados: cada uno tiene como base la rama del anterior y pasa a tener `final` como base
+cuando se integra el anterior. Se integran en este orden, con *Create a merge commit*.
 
 ## 6. Riesgos
 

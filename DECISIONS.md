@@ -5,7 +5,7 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 
 | ID | Decisión | Estado | Fecha |
 |---|---|---|---|
-| D-01 | Entorno de ejecución: PySpark 3.5 local (validado en WSL2) / Colab; Docker diferido | Aceptada | 2026-09-25 |
+| D-01 | Entorno de ejecución: PySpark 3.5 local, validado en Linux/WSL2; Colab y Docker fuera de alcance | Aceptada · cerrada en la final | 2026-12-05 |
 | D-02 | Landing inmutable; lectura con esquema explícito "defensivo" | Aceptada | 2026-09-25 |
 | D-03 | Patrón arquitectónico híbrido | Aceptada · validada en E2 | 2026-11-15 |
 | D-04 | Replay, late data e idempotencia | Aceptada · validada en E2 | 2026-11-15 |
@@ -41,6 +41,10 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 - **Descartado.** Clúster Hadoop/YARN en Docker: costo alto de montaje y ningún requisito lo pide. `docker-compose` con Jupyter + PySpark quedó como posible mejora de reproducibilidad (`infra/README.md`).
 - **Consecuencias.** HDFS y YARN se usan como marco conceptual (bloques, archivos pequeños, localidad, recursos), no como infraestructura.
 - **Actualización (E2, 15/11/2026).** En Windows nativo, Spark no puede escribir Parquet sin `winutils.exe`, y los workers de Python pueden resolver `python` al alias de Microsoft Store. El entorno validado pasa a ser **Linux o WSL2 (Ubuntu) con Python 3.11 y Java 17**: el pipeline completo corrió ahí (`evidence/entrega2/e2_12_pipeline_run.json`). Colab sigue sin validar para el pipeline; Docker sigue diferido.
+- **Cierre (final, 05/12/2026).** Colab y Docker quedan **fuera de alcance** (PF-03).
+  - **Colab.** No se validó al 30/11, la fecha que fijaba PF-03. La consigna admite "un entorno equivalente validado", y el equivalente es Linux o WSL2 (Ubuntu) con Python 3.11, Java 17, PySpark 3.5.3 y `cassandra-driver` 3.30.1. Ahí corrieron el pipeline completo con las pruebas (`evidence/final/f_pipeline_run.json`), la idempotencia (`f_idempotency.json`) y el modo demo (`f_pipeline_muestra.json`). La validación del README desde cero por otro integrante (F-07b) se hace en el mismo entorno.
+  - **Docker.** No se agrega: la devolución de la entrega 2 pidió no ampliar el stack (CF-03), y el Quickstart ya fija las versiones. AstraDB es un servicio gestionado, así que no hay Cassandra que contenerizar.
+  - **Qué queda.** El notebook de la entrega 1 conserva su celda de preparación para Drive, sin validar. `infra/README.md` documenta el entorno.
 
 ## D-02 · Landing inmutable
 - **Contexto.** "Los archivos de Landing no deben modificarse" (consigna 3.2).
@@ -77,7 +81,7 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 ## D-07 · Configuración de Spark
 - **Decisión.** `spark.sql.shuffle.partitions = 8` (el default 200 genera cientos de tareas y archivos vacíos con 13 MB) y zona horaria UTC en sesión, driver y Python.
 
-## D-08 · Normalización del revenue a USD (abierta)
+## D-08 · Normalización del revenue a USD
 - **Contexto.** La consulta final n.º 4 pide *revenue mensual con créditos e impuestos, normalizado a USD*. `billing_monthly` trae 3 monedas (160 USD, 51 ARS, 29 EUR) y `exchange_rate_to_usd`. Evidencia: notebook, celdas de normalización a USD.
 - **Hallazgos.**
   1. Las facturas en USD traen tasas entre 0,85 y 1,12 (deberían ser 1).
@@ -92,7 +96,7 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
   - Revenue del período: **A** USD 164.184,90 · **B** USD 164.293,06 (aplicada) · **C** USD 211.294,58, medidos con el pipeline (`evidence/final/f02_revenue.json`).
   - La duda de fondo, que los montos en ARS parecen estar ya en escala de USD, no se oculta. Silver conserva los montos originales y el mart incluye `revenue_usd_no_fx` (opción C) y la bandera `org_currency_changes`. Si el negocio confirmara que los montos ya están en USD, el cambio es una expresión en `src/batch/silver_billing.py`.
 
-## D-09 · Subtotales negativos y créditos nulos (propuesta corregida)
+## D-09 · Subtotales negativos y créditos nulos
 - **Medido.** 13 subtotales negativos y 137 credits nulos. Las 13 facturas negativas tienen taxes positivo: taxes/subtotal ≈ -0,21. Las otras 227 tienen ratio ≈ +0,21. La regla observada es taxes ≈ 0,21 × abs(subtotal), redondeado.
 - **Decisión propuesta.** Conservar subtotal y taxes originales; marcar flag_subtotal_negativo y flag_signo_impuesto. No afirmar que sean notas de crédito válidas ni corregir signos automáticamente.
 - **Supuesto.** credits NULL → 0 sólo para las comparaciones exploratorias y un cálculo provisional, con flag_credits_imputado. La interpretación contable y el efecto en revenue siguen abiertos hasta el mart de revenue (entrega final).
@@ -460,7 +464,7 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
   - *Cargar la muestra en un keyspace aparte de Astra*: otra base que mantener y despertar, para mostrar las mismas consultas sobre 20 filas.
   - *Grabar un video como plan B*: no permite responder preguntas sobre los datos. Lo guardado (evidencia, capturas, logs) sí.
 - **Consecuencias.**
-  - En el equipo de referencia (ver D-28), la muestra corre completa en unos 6 minutos y 20 segundos: 360 eventos y las 13 etapas en "ok", con AstraDB omitida.
+  - En el equipo de referencia (ver D-28), la muestra corre completa en unos 6 minutos y 20 segundos: 360 eventos y las 13 etapas en "ok", con AstraDB omitida. En el ensayo de la demo del 05/12, en el mismo equipo, tardó 4 minutos y 31 segundos: el tiempo varía con la carga de la máquina, por eso se informa "unos 5 minutos". El guion de la demo, con el tiempo de cada etapa, está en `docs/final/guion_demo.md`.
   - Como la muestra no conserva la integridad referencial (`data/README.md`), hay tickets y eventos de organizaciones que no están en la muestra. Los marts los conservan con el nombre vacío: 14 de 20 filas de soporte y 31 de 38 de GenAI.
 
 ## D-28 · Orden de llegada de los eventos (entrega final, F-07)

@@ -5,12 +5,12 @@ alternativo por si fallan los recursos locales, AstraDB o la conectividad (§8.4
 alternativa no reemplaza una solución reproducible. Por eso el plan B tiene tres niveles: cada uno muestra lo mismo
 con menos dependencias, y siempre se puede volver a ejecutar desde cero.
 
-Decisión: D-27 en `DECISIONS.md`.
+Decisión: D-27 en `DECISIONS.md`. Quién narra cada etapa y los tiempos del ensayo: [`guion_demo.md`](guion_demo.md).
 
 ## Antes de la demo
 
 **El día anterior**
-- Hacer **Resume** de la base en el portal de Astra y esperar a que quede *Active*. Si pasa un tiempo sin uso, se suspende.
+- Hacer **Resume** de la base en el portal de Astra y esperar a que quede *Active* (en el ensayo del 05/12 tardó 1 minuto y 43 segundos). Si pasa un tiempo sin uso, se suspende.
 - Correr el pipeline completo, con pruebas y carga en Astra:
 
   ```bash
@@ -34,7 +34,7 @@ Decisión: D-27 en `DECISIONS.md`.
 
 | Qué se muestra | Cómo | Tiempo |
 |---|---|---|
-| El pipeline completo corriendo | `python scripts/run_pipeline.py --muestra --clean`: los mismos scripts sobre `data/sample/` (20 filas por CSV y un archivo de eventos), en un lago aparte (`datalake/_muestra/`) | unos 6 minutos |
+| El pipeline completo corriendo | `python scripts/run_pipeline.py --muestra --clean`: los mismos scripts sobre `data/sample/` (20 filas por CSV y un archivo de eventos), en un lago aparte (`datalake/_muestra/`) | unos 5 minutos (4:31 en el ensayo del 05/12) |
 | Las cinco consultas en Cassandra | CQL Console de Astra con `cql/02_queries.cql`. Responden sobre el dataset **completo** que se cargó el día anterior | 2 minutos |
 | Calidad, idempotencia y linaje | `evidence/final/f_idempotency.json`, el registro de calidad en `quarantine/` y `python scripts/trace_lineage.py` sobre el lago completo | según la pregunta |
 
