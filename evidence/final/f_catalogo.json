@@ -1,7 +1,7 @@
 {
-  "generado_utc": "2026-11-28T06:17:09Z",
-  "tablas": 23,
-  "columnas": 357,
+  "generado_utc": "2026-11-29T16:03:40Z",
+  "tablas": 26,
+  "columnas": 401,
   "columnas_sin_descripcion": [],
   "por_clasificacion": {
     "interna": [
@@ -26,6 +26,9 @@
       "silver/billing_monthly",
       "quarantine/source=billing_monthly_silver",
       "gold/revenue_by_org_month",
+      "silver/support_tickets",
+      "quarantine/source=support_tickets_silver",
+      "gold/tickets_by_org_date",
       "gold/cost_anomaly_mart",
       "cassandra/cloud_analytics.org_daily_usage_by_service",
       "cassandra/cloud_analytics.top_services_by_org_14d"
@@ -251,6 +254,39 @@
       "rows": 240,
       "files": 1,
       "bytes": 17426,
+      "partition": "—",
+      "classification": "confidencial",
+      "owner": "Gold y serving"
+    },
+    {
+      "name": "silver/support_tickets",
+      "layer": "Silver",
+      "grain": "Ticket",
+      "rows": 1000,
+      "files": 1,
+      "bytes": 22559,
+      "partition": "—",
+      "classification": "confidencial",
+      "owner": "Batch y calidad"
+    },
+    {
+      "name": "quarantine/source=support_tickets_silver",
+      "layer": "Silver",
+      "grain": "Ticket × regla",
+      "rows": 212,
+      "files": 1,
+      "bytes": 13356,
+      "partition": "dt",
+      "classification": "confidencial",
+      "owner": "Batch y calidad"
+    },
+    {
+      "name": "gold/tickets_by_org_date",
+      "layer": "Gold",
+      "grain": "Organización × día × severidad",
+      "rows": 984,
+      "files": 1,
+      "bytes": 13503,
       "partition": "—",
       "classification": "confidencial",
       "owner": "Gold y serving"

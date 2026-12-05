@@ -292,3 +292,43 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
   - **Integración**: etapa `revenue` de `run_pipeline.py`, tablas en `check_idempotency.py` y en el catálogo.
 - **Descartado.** *Opción A* (la tasa informada tal cual): aplicaría tasas de 0,85 a 1,12 a montos que ya están en USD. *Opción C*: no aplica conversión y no cumple "FX aplicado". Se conserva como columna para comparar. *Rechazar las facturas inconsistentes*: son el 100 % de las USD y saldrían todas del revenue.
 - **Consecuencias.** Revenue del período: USD 164.293,06, del que USD 1.643,49 son créditos y USD 32.218,23 impuestos. La consulta 4 de Cassandra (B-06) parte de este mart.
+
+## D-23 · Soporte en Silver y mart `tickets_by_org_date` (entrega final, F-02b)
+- **Contexto.** La consigna pide el mart `tickets_by_org_date` (grano `org_id, date, severity`, con "conteos, SLA breach rate y CSAT promedio", §7.3) y la consulta 3, "evolución de tickets críticos y tasa de SLA breach por día durante los últimos 30 días" (§7.4). El dataset tiene 1.000 tickets de 80 organizaciones, del 09/05 al 31/08/2025: 56 críticos, 204 altos, 328 medios y 412 bajos. No hay claves nulas, severidades desconocidas ni resoluciones anteriores a la creación. Sí hay dos problemas en el CSAT, que el diccionario define de 1 a 5:
+  - 40 valores fuera de escala: 11 en 0, 28 en 6 y 1 en 7;
+  - 172 tickets sin resolver (de 240 abiertos) con CSAT informado.
+- **Decisión.**
+  - **B5 · `silver/support_tickets`**, una fila por ticket, desde la última foto de Bronze, con:
+    - `is_resolved`;
+    - `resolution_days` (NULL si sigue abierto);
+    - `csat` apto para promediar y el original en `csat_original`;
+    - las banderas de calidad.
+  - **Reglas de calidad**, con las acciones de D-15 y registro por ticket en `quarantine/source=support_tickets_silver`:
+    - *rechazado*: `key_null`, `severity_unknown`, `resolved_before_created` (hoy, 0 tickets);
+    - *corregido*: `csat_out_of_range` (40). El CSAT queda en NULL para el promedio, y el valor original se conserva.
+    - *marcado*: `csat_without_resolution` (172). El CSAT se conserva y cuenta en el promedio.
+  - **G5 · `gold/tickets_by_org_date`**, una fila por organización, día de creación y severidad (984 filas). Tiene:
+    - conteos (tickets, resueltos, abiertos, con SLA incumplido);
+    - `sla_breach_rate` = incumplidos / tickets;
+    - `csat_avg` con su base `csat_responses`;
+    - `avg_resolution_days` de los resueltos;
+    - conteos de calidad (`csat_excluded`, `csat_open_responses`);
+    - nombre y plan de la organización.
+  - **`ticket_date` = día de creación.** La consulta 3 sigue la demanda de soporte por día, y un ticket abierto no tiene fecha de resolución. La consigna llama `date` a la columna; se usa un nombre equivalente, como permite el diseño de referencia, para no usar una palabra reservada de SQL.
+  - **Nombres sin ambigüedad.** En Gold los conteos se llaman `tickets_sla_breached` y `csat_open_responses`, no `sla_breached` ni `csat_without_resolution`, porque en Silver esos nombres son booleanos. Así cada columna tiene un solo significado en el catálogo.
+  - **Sin partición:** son 984 filas.
+  - **Conciliación:** Bronze = Silver + rechazados, y cada regla = su bandera. Tickets, SLA incumplidos y respuestas de CSAT de Gold = Silver, con una fila por clave. Si algo no cierra, el proceso falla.
+  - **Integración:**
+    - etapa `support` de `run_pipeline.py`;
+    - tablas de `check_idempotency.py`;
+    - entradas en el catálogo.
+- **Descartado.**
+  - *Promediar el CSAT tal como viene* (3,30): mezcla valores que no existen en la escala.
+  - *Truncar a 1 y 5*: inventa respuestas.
+  - *Excluir también el CSAT de tickets abiertos* (3,27 con 543 respuestas): descarta 163 respuestas válidas sin evidencia de que sean erróneas.
+  - *Fecha de resolución como `date`*: dejaría afuera los 240 tickets abiertos.
+- **Consecuencias.**
+  - CSAT promedio del período: 3,24 sobre 706 respuestas válidas.
+  - SLA incumplido: 95 de 1.000 tickets (9,5 %).
+  - Resolución promedio: 4,3 días.
+  - En los últimos 30 días (02/08 al 31/08) hubo 246 tickets, 17 de ellos críticos, y 30 incumplieron el SLA. La consulta 3 de Cassandra (F-03) parte de este mart, y su diseño (por organización o global) se decide en ese paquete.
