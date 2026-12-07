@@ -1,0 +1,570 @@
+{
+  "pipeline_run_id": "20261130T064809Z-15c499a8",
+  "inicio_utc": "2026-11-30T06:48:09Z",
+  "operador": "Antonio",
+  "entorno": {
+    "python": "3.11.18",
+    "sistema": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "java": "openjdk version \"17.0.21.1\" 2026-11-17",
+    "pyspark": "3.5.3",
+    "cassandra": "3.30.1"
+  },
+  "opciones": {
+    "tests": false,
+    "clean": false,
+    "desde": "landing_check",
+    "hasta": "serving_astra",
+    "sin_serving": false,
+    "operador": "Antonio",
+    "actualizar_evidencias": false,
+    "muestra": false
+  },
+  "etapas": [
+    {
+      "etapa": "landing_check",
+      "script": "scripts/check_common.py",
+      "duracion_s": 28.2,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "e2_01_check_common": {
+          "run_id": "20261130T064822Z-52c83269",
+          "status": "ok",
+          "counts": {
+            "customers_orgs.filas": 80,
+            "customers_orgs.mal_formadas": 0,
+            "customers_orgs.columnas_tecnicas_nulas": 0,
+            "users.filas": 800,
+            "users.mal_formadas": 0,
+            "users.columnas_tecnicas_nulas": 0,
+            "resources.filas": 400,
+            "resources.mal_formadas": 0,
+            "resources.columnas_tecnicas_nulas": 0,
+            "support_tickets.filas": 1000,
+            "support_tickets.mal_formadas": 0,
+            "support_tickets.columnas_tecnicas_nulas": 0,
+            "marketing_touches.filas": 1500,
+            "marketing_touches.mal_formadas": 0,
+            "marketing_touches.columnas_tecnicas_nulas": 0,
+            "nps_surveys.filas": 92,
+            "nps_surveys.mal_formadas": 0,
+            "nps_surveys.columnas_tecnicas_nulas": 0,
+            "billing_monthly.filas": 240,
+            "billing_monthly.mal_formadas": 0,
+            "billing_monthly.columnas_tecnicas_nulas": 0,
+            "resources.con_tag_pii": 85
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "bronze_batch",
+      "script": "scripts/run_bronze_batch.py",
+      "duracion_s": 46.7,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "b1_bronze_customers_orgs": {
+          "run_id": "20261130T064845Z-63b79261",
+          "status": "ok",
+          "counts": {
+            "leidas": 80,
+            "aceptadas": 80,
+            "quarantine": 0,
+            "duplicados_exactos": 0,
+            "quarantine.malformed_row": 0,
+            "quarantine.key_null": 0,
+            "quarantine.cast_error": 0,
+            "quarantine.key_conflict": 0,
+            "escritas_en_bronze": 80
+          },
+          "balances_ok": true
+        },
+        "b1_bronze_users": {
+          "run_id": "20261130T064905Z-006520cb",
+          "status": "ok",
+          "counts": {
+            "leidas": 800,
+            "aceptadas": 800,
+            "quarantine": 0,
+            "duplicados_exactos": 0,
+            "quarantine.malformed_row": 0,
+            "quarantine.key_null": 0,
+            "quarantine.cast_error": 0,
+            "quarantine.key_conflict": 0,
+            "escritas_en_bronze": 800
+          },
+          "balances_ok": true
+        },
+        "b1_bronze_resources": {
+          "run_id": "20261130T064909Z-0f6366ca",
+          "status": "ok",
+          "counts": {
+            "leidas": 400,
+            "aceptadas": 400,
+            "quarantine": 0,
+            "duplicados_exactos": 0,
+            "quarantine.malformed_row": 0,
+            "quarantine.key_null": 0,
+            "quarantine.cast_error": 0,
+            "quarantine.key_conflict": 0,
+            "escritas_en_bronze": 400
+          },
+          "balances_ok": true
+        },
+        "b1_bronze_support_tickets": {
+          "run_id": "20261130T064913Z-f7b8c55c",
+          "status": "ok",
+          "counts": {
+            "leidas": 1000,
+            "aceptadas": 1000,
+            "quarantine": 0,
+            "duplicados_exactos": 0,
+            "quarantine.malformed_row": 0,
+            "quarantine.key_null": 0,
+            "quarantine.cast_error": 0,
+            "quarantine.key_conflict": 0,
+            "escritas_en_bronze": 1000
+          },
+          "balances_ok": true
+        },
+        "b1_bronze_marketing_touches": {
+          "run_id": "20261130T064916Z-1eace94c",
+          "status": "ok",
+          "counts": {
+            "leidas": 1500,
+            "aceptadas": 1500,
+            "quarantine": 0,
+            "duplicados_exactos": 0,
+            "quarantine.malformed_row": 0,
+            "quarantine.key_null": 0,
+            "quarantine.cast_error": 0,
+            "quarantine.key_conflict": 0,
+            "escritas_en_bronze": 1500
+          },
+          "balances_ok": true
+        },
+        "b1_bronze_nps_surveys": {
+          "run_id": "20261130T064918Z-6bf52da3",
+          "status": "ok",
+          "counts": {
+            "leidas": 92,
+            "aceptadas": 92,
+            "quarantine": 0,
+            "duplicados_exactos": 0,
+            "quarantine.malformed_row": 0,
+            "quarantine.key_null": 0,
+            "quarantine.cast_error": 0,
+            "quarantine.key_conflict": 0,
+            "escritas_en_bronze": 92
+          },
+          "balances_ok": true
+        },
+        "b1_bronze_billing_monthly": {
+          "run_id": "20261130T064921Z-1ccbeeca",
+          "status": "ok",
+          "counts": {
+            "leidas": 240,
+            "aceptadas": 240,
+            "quarantine": 0,
+            "duplicados_exactos": 0,
+            "quarantine.malformed_row": 0,
+            "quarantine.key_null": 0,
+            "quarantine.cast_error": 0,
+            "quarantine.key_conflict": 0,
+            "escritas_en_bronze": 240
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "bronze_streaming",
+      "script": "scripts/run_bronze_streaming.py",
+      "duracion_s": 19.7,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "s1_bronze_events": {
+          "run_id": "20261130T064930Z-19d10e5d",
+          "status": "ok",
+          "counts": {
+            "microlotes_esta_ejecucion": 0,
+            "landing_eventos": 43200,
+            "bronze_eventos": 43200,
+            "quarantine_eventos": 0,
+            "lotes_completos": 120,
+            "archivos_ingeridos": 120,
+            "archivos_en_landing": 120,
+            "archivos_en_mas_de_un_lote": 0
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "silver_events",
+      "script": "scripts/run_silver_events.py",
+      "duracion_s": 39.6,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "b2_silver_events": {
+          "run_id": "20261130T064950Z-8cc573a4",
+          "status": "ok",
+          "counts": {
+            "stream.microlotes": 0,
+            "stream.leidos": 0,
+            "stream.emitidos": 0,
+            "stream.descartados_por_watermark": 0,
+            "stream.duplicados_descartados": 0,
+            "bronze_eventos": 43200,
+            "silver_eventos": 43200,
+            "quarantine_registros": 2249,
+            "rechazados": 0,
+            "duplicados_event_id": 0,
+            "corregidos": 2038,
+            "marcados": 211,
+            "quarantine.event_id_null": 0,
+            "quarantine.unit_mismatch": 0,
+            "quarantine.unit_missing_uninferable": 0,
+            "quarantine.unit_missing": 2038,
+            "quarantine.cost_below_tolerance": 211,
+            "quarantine.event_id_duplicate": 0,
+            "silver_a_tiempo": 1428,
+            "silver_tardios_recuperados": 41772,
+            "silver_event_id_repetidos": 0,
+            "silver_unit_inferida": 2038,
+            "silver_costo_negativo_marcado": 211,
+            "silver_unit_nula_con_value": 0,
+            "silver_particiones_event_date": 60
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "silver_enrichment",
+      "script": "scripts/run_silver_enrichment.py",
+      "duracion_s": 32.0,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "b3_silver_enrichment": {
+          "run_id": "20261130T065031Z-bb20dd6d",
+          "status": "ok",
+          "counts": {
+            "customers_orgs.bronze_ultima_foto": 80,
+            "customers_orgs.silver": 80,
+            "customers_orgs.claves_repetidas": 0,
+            "resources.bronze_ultima_foto": 400,
+            "resources.silver": 400,
+            "resources.claves_repetidas": 0,
+            "silver_eventos": 43200,
+            "enriquecidos": 43200,
+            "enriquecidos.sin_org": 0,
+            "enriquecidos.sin_recurso": 0,
+            "features_org_dia": 4580,
+            "costo_silver_micro_usd": 147433977800,
+            "costo_features_micro_usd": 147433977800,
+            "eventos_en_features": 43200,
+            "requests_silver": 2294079,
+            "requests_features": 2294079
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "quality_report",
+      "script": "scripts/report_quality.py",
+      "duracion_s": 15.8,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {}
+    },
+    {
+      "etapa": "normalization",
+      "script": "scripts/check_normalization.py",
+      "duracion_s": 22.3,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {}
+    },
+    {
+      "etapa": "gold_finops",
+      "script": "scripts/run_gold_finops.py",
+      "duracion_s": 28.6,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "g1_gold_finops": {
+          "run_id": "20261130T065139Z-1dc9bc50",
+          "status": "ok",
+          "counts": {
+            "silver_eventos": 43200,
+            "gold_filas": 11050,
+            "gold_claves_distintas": 11050,
+            "gold_eventos": 43200,
+            "costo_silver_micro_usd": 147433977800,
+            "costo_gold_micro_usd": 147433977800,
+            "requests_silver": 2294079,
+            "requests_gold": 2294079,
+            "org_dia_distintos_de_features": 0,
+            "particiones_usage_date": 60,
+            "fingerprint": 144780998816,
+            "top_filas": 15599,
+            "top_claves_distintas": 15599,
+            "top_ultima_ventana_diferencias": 0
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "revenue",
+      "script": "scripts/run_revenue.py",
+      "duracion_s": 31.8,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "b4_silver_billing": {
+          "run_id": "20261130T065208Z-d4654b0e",
+          "status": "ok",
+          "counts": {
+            "bronze_facturas": 240,
+            "silver_facturas": 240,
+            "registro_calidad": 473,
+            "calidad.corregido": 297,
+            "calidad.marcado": 176,
+            "calidad.subtotal_negative": 13,
+            "calidad.fx_usd_rate_not_1": 160,
+            "calidad.tax_sign_inconsistent": 13,
+            "calidad.credits_null": 137,
+            "calidad.org_currency_changes": 150,
+            "rechazados": 0,
+            "silver_facturas_distintas": 240,
+            "silver.credits_imputed": 137,
+            "silver.fx_usd_rate_forced": 160,
+            "silver.subtotal_negative": 13,
+            "silver.tax_sign_inconsistent": 13,
+            "silver.org_currency_changes": 150
+          },
+          "balances_ok": true
+        },
+        "g4_gold_revenue": {
+          "run_id": "20261130T065228Z-e22c4af9",
+          "status": "ok",
+          "counts": {
+            "silver_facturas": 240,
+            "gold_filas": 240,
+            "gold_claves_distintas": 240,
+            "gold_facturas": 240,
+            "gold_sin_organizacion": 0,
+            "silver.revenue_usd_centavos": 16429306,
+            "gold.revenue_usd_centavos": 16429306,
+            "silver.credits_usd_centavos": 164349,
+            "gold.credits_usd_centavos": 164349,
+            "silver.taxes_usd_centavos": 3221823,
+            "gold.taxes_usd_centavos": 3221823
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "support",
+      "script": "scripts/run_support.py",
+      "duracion_s": 20.3,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "b5_silver_tickets": {
+          "run_id": "20261130T065239Z-8bdcdcae",
+          "status": "ok",
+          "counts": {
+            "bronze_tickets": 1000,
+            "silver_tickets": 1000,
+            "registro_calidad": 212,
+            "calidad.corregido": 40,
+            "calidad.marcado": 172,
+            "calidad.csat_without_resolution": 172,
+            "calidad.csat_out_of_range": 40,
+            "rechazados": 0,
+            "silver_tickets_distintos": 1000,
+            "silver.csat_out_of_range": 40,
+            "silver.csat_without_resolution": 172
+          },
+          "balances_ok": true
+        },
+        "g5_gold_support": {
+          "run_id": "20261130T065250Z-434d6c1d",
+          "status": "ok",
+          "counts": {
+            "silver_tickets": 1000,
+            "silver_sla_breached": 95,
+            "silver_csat_validos": 706,
+            "gold_filas": 984,
+            "gold_claves_distintas": 984,
+            "gold_tickets": 1000,
+            "gold_sla_breached": 95,
+            "gold_csat_respuestas": 706,
+            "gold_sin_organizacion": 0
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "genai",
+      "script": "scripts/run_genai.py",
+      "duracion_s": 18.9,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "g6_gold_genai": {
+          "run_id": "20261130T065303Z-debdcf76",
+          "status": "ok",
+          "counts": {
+            "silver_eventos_genai": 4158,
+            "silver_tokens": 2558359,
+            "silver_costo_centavos": 2954443,
+            "gold_filas": 1131,
+            "gold_claves_distintas": 1131,
+            "gold_eventos": 4158,
+            "gold_tokens": 2558359,
+            "gold_costo_centavos": 2954443,
+            "gold_dias_sin_tokens": 283,
+            "gold_sin_organizacion": 0,
+            "finops_filas_genai": 1131,
+            "finops_tokens_genai": 2558359,
+            "finops_costo_genai_centavos": 2954443
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "serving_views",
+      "script": "scripts/run_serving_views.py",
+      "duracion_s": 41.2,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "g7_gold_serving_views": {
+          "run_id": "20261130T065321Z-28654302",
+          "status": "ok",
+          "counts": {
+            "support_daily_by_scope.filas": 1059,
+            "support_daily_by_scope.claves_distintas": 1059,
+            "support_daily_by_scope.gold.tickets": 1000,
+            "support_daily_by_scope.all.tickets": 1000,
+            "support_daily_by_scope.orgs.tickets": 1000,
+            "support_daily_by_scope.gold.tickets_sla_breached": 95,
+            "support_daily_by_scope.all.tickets_sla_breached": 95,
+            "support_daily_by_scope.orgs.tickets_sla_breached": 95,
+            "revenue_by_scope_month.filas": 243,
+            "revenue_by_scope_month.claves_distintas": 243,
+            "revenue_by_scope_month.gold.invoices": 240,
+            "revenue_by_scope_month.all.invoices": 240,
+            "revenue_by_scope_month.orgs.invoices": 240,
+            "revenue_by_scope_month.gold.revenue_usd_micro": 164293062235,
+            "revenue_by_scope_month.all.revenue_usd_micro": 164293062235,
+            "revenue_by_scope_month.orgs.revenue_usd_micro": 164293062235,
+            "genai_daily_by_scope.filas": 1191,
+            "genai_daily_by_scope.claves_distintas": 1191,
+            "genai_daily_by_scope.gold.events": 4158,
+            "genai_daily_by_scope.all.events": 4158,
+            "genai_daily_by_scope.orgs.events": 4158,
+            "genai_daily_by_scope.gold.genai_tokens": 2558359,
+            "genai_daily_by_scope.all.genai_tokens": 2558359,
+            "genai_daily_by_scope.orgs.genai_tokens": 2558359,
+            "genai_daily_by_scope.gold.genai_cost_usd_micro": 29544427300,
+            "genai_daily_by_scope.all.genai_cost_usd_micro": 29544427300,
+            "genai_daily_by_scope.orgs.genai_cost_usd_micro": 29544427300
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "cost_anomalies",
+      "script": "scripts/run_cost_anomalies.py",
+      "duracion_s": 68.9,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "g3_cost_anomalies": {
+          "run_id": "20261130T065408Z-f01c6440",
+          "status": "ok",
+          "counts": {
+            "gold_filas": 11050,
+            "anomaly_filas": 11050,
+            "puntuadas": 9216,
+            "historia_insuficiente": 1834,
+            "flag_spike": 222,
+            "flag_spike.mad": 204,
+            "flag_spike.percentil_servicio": 18,
+            "flag_costo_negativo": 208,
+            "flag_cualquiera": 429,
+            "claves_distintas": 11050
+          },
+          "balances_ok": true
+        }
+      }
+    },
+    {
+      "etapa": "serving_astra",
+      "script": "scripts/run_serving_astra.py",
+      "duracion_s": 360.5,
+      "codigo_salida": 0,
+      "estado": "ok",
+      "procesos": {
+        "v1_serving_astra": {
+          "run_id": "20261130T065528Z-e8068f33",
+          "status": "ok",
+          "counts": {
+            "sentencias_esquema": 5,
+            "org_daily_usage_by_service.cassandra_antes": 11050,
+            "org_daily_usage_by_service.gold_filas": 11050,
+            "org_daily_usage_by_service.escritas": 11050,
+            "org_daily_usage_by_service.obsoletas_borradas": 0,
+            "org_daily_usage_by_service.cassandra_despues": 11050,
+            "org_daily_usage_by_service.particiones_distintas_de_gold": 0,
+            "top_services_by_org_14d.cassandra_antes": 15599,
+            "top_services_by_org_14d.gold_filas": 15599,
+            "top_services_by_org_14d.escritas": 15599,
+            "top_services_by_org_14d.obsoletas_borradas": 0,
+            "top_services_by_org_14d.cassandra_despues": 15599,
+            "top_services_by_org_14d.particiones_distintas_de_gold": 0,
+            "support_daily_by_scope.cassandra_antes": 1059,
+            "support_daily_by_scope.gold_filas": 1059,
+            "support_daily_by_scope.escritas": 1059,
+            "support_daily_by_scope.obsoletas_borradas": 0,
+            "support_daily_by_scope.cassandra_despues": 1059,
+            "support_daily_by_scope.particiones_distintas_de_gold": 0,
+            "revenue_by_scope_month.cassandra_antes": 243,
+            "revenue_by_scope_month.gold_filas": 243,
+            "revenue_by_scope_month.escritas": 243,
+            "revenue_by_scope_month.obsoletas_borradas": 0,
+            "revenue_by_scope_month.cassandra_despues": 243,
+            "revenue_by_scope_month.particiones_distintas_de_gold": 0,
+            "genai_daily_by_scope.cassandra_antes": 1191,
+            "genai_daily_by_scope.gold_filas": 1191,
+            "genai_daily_by_scope.escritas": 1191,
+            "genai_daily_by_scope.obsoletas_borradas": 0,
+            "genai_daily_by_scope.cassandra_despues": 1191,
+            "genai_daily_by_scope.particiones_distintas_de_gold": 0,
+            "consultas": 5,
+            "consultas_iguales_a_spark": 5
+          },
+          "balances_ok": true
+        }
+      }
+    }
+  ],
+  "evidencias_de_etapas": "datalake/_runs/pipeline/20261130T064809Z-15c499a8/evidence/",
+  "fin_utc": "2026-11-30T07:01:05Z",
+  "estado": "ok"
+}

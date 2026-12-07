@@ -1,4 +1,4 @@
-"""Catálogo de datos (E2-11): genera docs/entrega2/catalogo_datos.md a partir del lago real.
+"""Catálogo de datos (E2-11, entrega final F-05): genera docs/final/catalogo_datos.md a partir del lago real.
 
 Cruza los metadatos de src/common/catalog.py (grano, clave, origen, responsable, clasificación, descripción de
 cada columna) con lo que hay en disco (esquema, filas, archivos, tamaño, partición). Si una columna real no tiene
@@ -6,7 +6,7 @@ descripción, aparece marcada y el script termina con código 1: el diccionario 
 
 Uso (desde la raíz del repositorio, después de python scripts/run_pipeline.py):
     python scripts/build_catalog.py
-Salidas: docs/entrega2/catalogo_datos.md y evidence/entrega2/e2_11_catalogo.json.
+Salidas: docs/final/catalogo_datos.md y evidence/final/f_catalogo.json.
 """
 import json
 import sys
@@ -19,7 +19,7 @@ from src.common.config import DATALAKE_ROOT, EVIDENCE_DIR, REPO_ROOT
 from src.common.runlog import utc_now
 from src.common.spark import get_spark
 
-OUT = REPO_ROOT / "docs" / "entrega2" / "catalogo_datos.md"
+OUT = REPO_ROOT / "docs" / "final" / "catalogo_datos.md"   # docs/entrega2/ queda como foto de la E2
 
 
 def physical(spark, name: str) -> dict:
@@ -43,12 +43,12 @@ def size(n: int) -> str:
 
 def render(entries: list, generated: str) -> str:
     lines = [
-        "# Catálogo de datos (diccionario preliminar)", "",
+        "# Catálogo de datos", "",
         f"**Generado:** {generated} con `python scripts/build_catalog.py` · **No editar a mano:** las descripciones "
         "están en `src/common/catalog.py` y las cifras salen del lago.", "",
         "Clasificación: **interna** (operativo, sin datos personales ni financieros por cliente) · **confidencial** "
         "(información comercial o financiera de clientes) · **personal** (identifica a una persona). "
-        "Responsables: roles de `docs/entrega2/plan_trabajo.md` §1. Gobierno: [`gobierno.md`](gobierno.md).", "",
+        "Responsables: roles de [`plan_trabajo.md`](plan_trabajo.md) §1. Gobierno: [`gobierno.md`](gobierno.md).", "",
         "## Resumen", "",
         "| Tabla | Capa | Grano | Filas | Partición | Clasificación | Responsable |",
         "|---|---|---|---:|---|---|---|",
@@ -105,9 +105,9 @@ def main() -> int:
                                      for c in ("interna", "confidencial", "personal")},
                "tablas_detalle": [{k: e.get(k) for k in ("name", "layer", "grain", "rows", "files", "bytes",
                                                           "partition", "classification", "owner")} for e in entries]}
-    out = EVIDENCE_DIR / "entrega2"
+    out = EVIDENCE_DIR / "final"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "e2_11_catalogo.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out / "f_catalogo.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"{summary['tablas']} tablas · {summary['columnas']} columnas · sin descripción: {len(missing)} · {OUT.relative_to(REPO_ROOT)}")
     for m in missing:
         print("  sin descripción:", m)

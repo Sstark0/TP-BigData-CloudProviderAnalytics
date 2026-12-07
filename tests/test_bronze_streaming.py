@@ -65,6 +65,22 @@ class BronzeStreamingTests(unittest.TestCase):
         self.assertEqual(row["source_file"], "events_part_0000.jsonl")
         self.assertEqual(str(row["event_date"]), "2025-08-01")
 
+    def test_v1_events_get_the_v2_fields_as_null(self):
+        """Evolución de esquema (docs/final/evolucion_esquema.md): un solo esquema, superconjunto de v1 y v2."""
+        self.add_file([event(1), event(2, schema_version=2, carbon_kg=0.3, genai_tokens=1200)])
+        rows = {r.event_id: r for r in self.ingest().collect()}
+        self.assertEqual((rows["evt_1"].schema_version, rows["evt_1"].carbon_kg, rows["evt_1"].genai_tokens),
+                         (1, None, None))                    # en v1 el campo no existe: NULL, no 0
+        self.assertEqual((rows["evt_2"].schema_version, rows["evt_2"].carbon_kg, rows["evt_2"].genai_tokens),
+                         (2, 0.3, 1200))
+
+    def test_a_v2_field_that_is_not_numeric_goes_to_quarantine(self):
+        self.add_file([event(1), event(2, schema_version=2, genai_tokens="mil")])
+        self.assertEqual([r.event_id for r in self.ingest().collect()], ["evt_1"])
+        q = self.spark.read.parquet(str(self.paths.quarantine)).collect()
+        self.assertEqual((q[0].record_key, q[0].rule_id), ("evt_2", "cast_error"))
+        self.assertIn("genai_tokens", q[0].reason)
+
     def test_new_files_are_processed_incrementally_and_old_ones_not_again(self):
         self.add_file([event(1), event(2)])
         self.add_file([event(3)])

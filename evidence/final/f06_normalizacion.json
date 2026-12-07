@@ -1,0 +1,147 @@
+{
+  "generado_utc": "2026-11-30T05:30:08Z",
+  "dominio": {
+    "servicios": [
+      "analytics",
+      "compute",
+      "database",
+      "genai",
+      "networking",
+      "storage"
+    ],
+    "regiones": [
+      "ap-northeast",
+      "ap-south",
+      "eu-central",
+      "eu-west",
+      "sa-east",
+      "us-east",
+      "us-west"
+    ]
+  },
+  "columnas": {
+    "usage_events.service": {
+      "bronze": {
+        "analytics": 4590,
+        "compute": 12498,
+        "database": 7419,
+        "genai": 4158,
+        "networking": 6921,
+        "storage": 7614
+      },
+      "silver": {
+        "analytics": 4590,
+        "compute": 12498,
+        "database": 7419,
+        "genai": 4158,
+        "networking": 6921,
+        "storage": 7614
+      },
+      "variantes_normalizadas": [],
+      "fuera_del_dominio": {},
+      "nulos_silver": 0
+    },
+    "usage_events.region": {
+      "bronze": {
+        "ap-northeast": 7773,
+        "ap-south": 5943,
+        "eu-central": 4410,
+        "eu-west": 4854,
+        "sa-east": 6270,
+        "us-east": 7566,
+        "us-west": 6384
+      },
+      "silver": {
+        "ap-northeast": 7773,
+        "ap-south": 5943,
+        "eu-central": 4410,
+        "eu-west": 4854,
+        "sa-east": 6270,
+        "us-east": 7566,
+        "us-west": 6384
+      },
+      "variantes_normalizadas": [],
+      "fuera_del_dominio": {},
+      "nulos_silver": 0
+    },
+    "resources.service": {
+      "bronze": {
+        "analytics": 42,
+        "compute": 116,
+        "database": 68,
+        "genai": 39,
+        "networking": 64,
+        "storage": 71
+      },
+      "silver": {
+        "analytics": 42,
+        "compute": 116,
+        "database": 68,
+        "genai": 39,
+        "networking": 64,
+        "storage": 71
+      },
+      "variantes_normalizadas": [],
+      "fuera_del_dominio": {},
+      "nulos_silver": 0
+    },
+    "resources.region": {
+      "bronze": {
+        "ap-northeast": 72,
+        "ap-south": 55,
+        "eu-central": 40,
+        "eu-west": 46,
+        "sa-east": 57,
+        "us-east": 69,
+        "us-west": 61
+      },
+      "silver": {
+        "ap-northeast": 72,
+        "ap-south": 55,
+        "eu-central": 40,
+        "eu-west": 46,
+        "sa-east": 57,
+        "us-east": 69,
+        "us-west": 61
+      },
+      "variantes_normalizadas": [],
+      "fuera_del_dominio": {},
+      "nulos_silver": 0
+    },
+    "customers_orgs.hq_region": {
+      "bronze": {
+        "ap-northeast": 11,
+        "ap-south": 15,
+        "eu-central": 16,
+        "eu-west": 7,
+        "sa-east": 10,
+        "us-east": 14,
+        "us-west": 7
+      },
+      "silver": {
+        "ap-northeast": 11,
+        "ap-south": 15,
+        "eu-central": 16,
+        "eu-west": 7,
+        "sa-east": 10,
+        "us-east": 14,
+        "us-west": 7
+      },
+      "variantes_normalizadas": [],
+      "fuera_del_dominio": {},
+      "nulos_silver": 0
+    }
+  },
+  "eventos_contra_recursos": {
+    "eventos": 43200,
+    "sin_recurso": 0,
+    "servicio_distinto": 0,
+    "region_distinta": 0
+  },
+  "resumen": {
+    "variantes_normalizadas": 0,
+    "valores_fuera_del_dominio": 0,
+    "hace_falta_mapeo": false,
+    "ok": true
+  }
+}

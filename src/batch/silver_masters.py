@@ -17,6 +17,7 @@ from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 from src.common.io import replace_table
+from src.common.normalize import code
 from src.common.runlog import RunLog
 
 MASTERS = ["customers_orgs", "resources"]
@@ -35,9 +36,9 @@ def _lineage(df: DataFrame, run_id: str) -> list:
 
 
 def conform_customers_orgs(df: DataFrame, run_id: str) -> DataFrame:
-    trim = ["org_id", "org_name", "industry", "hq_region", "plan_tier", "sales_rep", "lifecycle_stage",
-            "marketing_source"]
-    return df.select(*[F.trim(c).alias(c) for c in trim], "is_enterprise", "signup_date", "nps_score",
+    trim = ["org_id", "org_name", "industry", "plan_tier", "sales_rep", "lifecycle_stage", "marketing_source"]
+    return df.select(*[F.trim(c).alias(c) for c in trim[:3]], code("hq_region").alias("hq_region"),   # D-26
+                     *[F.trim(c).alias(c) for c in trim[3:]], "is_enterprise", "signup_date", "nps_score",
                      *_lineage(df, run_id))
 
 
@@ -51,7 +52,8 @@ def conform_resources(df: DataFrame, run_id: str) -> DataFrame:
     with_tags = df.withColumn("tags", F.coalesce(F.from_json("tags_json", "array<string>"),
                                                  F.array().cast("array<string>")))
     return with_tags.select(
-        F.trim("resource_id").alias("resource_id"), F.trim("org_id").alias("org_id"), "service", "region",
+        F.trim("resource_id").alias("resource_id"), F.trim("org_id").alias("org_id"),
+        code("service").alias("service"), code("region").alias("region"),                          # D-26
         "created_at", "state", "tags",
         _tag_value("env").alias("env"), _tag_value("team").alias("team"),
         _tag_value("costcenter").alias("costcenter"),

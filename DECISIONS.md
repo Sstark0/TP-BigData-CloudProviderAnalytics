@@ -5,15 +5,15 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 
 | ID | Decisión | Estado | Fecha |
 |---|---|---|---|
-| D-01 | Entorno de ejecución: PySpark 3.5 local (validado en WSL2) / Colab; Docker diferido | Aceptada | 2026-09-25 |
+| D-01 | Entorno de ejecución: PySpark 3.5 local, validado en Linux/WSL2; Colab y Docker fuera de alcance | Aceptada · cerrada en la final | 2026-12-05 |
 | D-02 | Landing inmutable; lectura con esquema explícito "defensivo" | Aceptada | 2026-09-25 |
 | D-03 | Patrón arquitectónico híbrido | Aceptada · validada en E2 | 2026-11-15 |
 | D-04 | Replay, late data e idempotencia | Aceptada · validada en E2 | 2026-11-15 |
 | D-05 | Numéricos ambiguos leídos como texto y casteados con fallback | Aceptada | 2026-09-25 |
 | D-06 | Deduplicación de eventos por `event_id` | Aceptada | 2026-09-25 |
 | D-07 | Configuración de Spark para dataset chico | Aceptada | 2026-09-25 |
-| D-08 | Normalización del revenue a USD (moneda y tasa de cambio) | Abierta · inconsistencia intencional (docente) | 2026-09-28 |
-| D-09 | Subtotales negativos e impuesto positivo; `credits` nulo = 0 (supuesto) | Propuesta | 2026-09-28 |
+| D-08 | Normalización del revenue a USD (moneda y tasa de cambio) | Aceptada · opción B (final) | 2026-11-27 |
+| D-09 | Subtotales negativos e impuesto positivo; `credits` nulo = 0 (supuesto) | Aceptada (final) | 2026-11-27 |
 | D-10 | Dialecto CSV: `escape = '"'` y validación de encabezados | Aceptada | 2026-09-30 |
 | D-11 | Bronze batch: partición por `ingest_date`, reglas de rechazo e idempotencia | Aceptada | 2026-11-14 |
 | D-12 | Bronze streaming: partición por `ingest_date`/`batch_id`, manifiesto de lotes y quarantine estructural | Aceptada | 2026-11-14 |
@@ -26,6 +26,13 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 | D-19 | Orquestación: `run_pipeline.py` por etapas, corte ante fallas, registro de ejecución y limpieza segura | Aceptada | 2026-11-15 |
 | D-20 | Idempotencia: comparación antes/después con conteos y huella de contenido por tabla | Aceptada | 2026-11-15 |
 | D-21 | Gobierno preliminar: catálogo como código, clasificación en tres clases, linaje verificable y minimización de datos personales | Aceptada | 2026-11-15 |
+| D-22 | Facturación en Silver y mart `revenue_by_org_month`: política B, reglas de calidad y alternativas medidas | Aceptada | 2026-11-27 |
+| D-23 | Soporte en Silver y mart `tickets_by_org_date`: CSAT fuera de escala excluido del promedio, CSAT de tickets abiertos conservado, fecha de creación como día | Aceptada | 2026-11-28 |
+| D-24 | Mart de Producto `genai_tokens_by_org_date`: días v1 con tokens NULL (no medidos), costo estimado desde los eventos de uso, conciliado con Silver y con el mart FinOps | Aceptada | 2026-11-29 |
+| D-25 | Consultas 3, 4 y 5 en Cassandra: vistas por alcance (`scope` = total u organización) calculadas en Spark, una tabla por consulta | Aceptada | 2026-11-29 |
+| D-26 | Normalización de servicios y regiones en Silver (minúsculas y sin espacios) con verificación de dominio en cada ejecución; sin mapeo de variantes porque no aparece ninguna | Aceptada | 2026-11-30 |
+| D-27 | Modo demo `--muestra` (data/sample/ en un lago aparte, nunca en AstraDB) y plan B de tres niveles para la demostración remota | Aceptada | 2026-11-30 |
+| D-28 | El orden de llegada de los eventos es la fecha de modificación de los archivos de Landing: se registra en cada ejecución y explica las diferencias de `usage_events_live` entre equipos | Aceptada | 2026-11-30 |
 ---
 
 ## D-01 · Entorno de ejecución
@@ -34,6 +41,10 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 - **Descartado.** Clúster Hadoop/YARN en Docker: costo alto de montaje y ningún requisito lo pide. `docker-compose` con Jupyter + PySpark quedó como posible mejora de reproducibilidad (`infra/README.md`).
 - **Consecuencias.** HDFS y YARN se usan como marco conceptual (bloques, archivos pequeños, localidad, recursos), no como infraestructura.
 - **Actualización (E2, 15/11/2026).** En Windows nativo, Spark no puede escribir Parquet sin `winutils.exe`, y los workers de Python pueden resolver `python` al alias de Microsoft Store. El entorno validado pasa a ser **Linux o WSL2 (Ubuntu) con Python 3.11 y Java 17**: el pipeline completo corrió ahí (`evidence/entrega2/e2_12_pipeline_run.json`). Colab sigue sin validar para el pipeline; Docker sigue diferido.
+- **Cierre (final, 05/12/2026).** Colab y Docker quedan **fuera de alcance** (PF-03).
+  - **Colab.** No se validó, el equivalente es Linux o WSL2 (Ubuntu) con Python 3.11, Java 17, PySpark 3.5.3 y `cassandra-driver` 3.30.1. Ahí corrieron el pipeline completo con las pruebas (`evidence/final/f_pipeline_run.json`), la idempotencia (`f_idempotency.json`) y el modo demo (`f_pipeline_muestra.json`). 
+  - **Docker.** No se agrega: la devolución de la entrega 2 pidió no ampliar el stack (CF-03), y el Quickstart ya fija las versiones. AstraDB es un servicio gestionado, así que no hay Cassandra que contenerizar.
+  - **Qué queda.** El notebook de la entrega 1 conserva su celda de preparación para Drive, sin validar. `infra/README.md` documenta el entorno.
 
 ## D-02 · Landing inmutable
 - **Contexto.** "Los archivos de Landing no deben modificarse" (consigna 3.2).
@@ -70,7 +81,7 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 ## D-07 · Configuración de Spark
 - **Decisión.** `spark.sql.shuffle.partitions = 8` (el default 200 genera cientos de tareas y archivos vacíos con 13 MB) y zona horaria UTC en sesión, driver y Python.
 
-## D-08 · Normalización del revenue a USD (abierta)
+## D-08 · Normalización del revenue a USD
 - **Contexto.** La consulta final n.º 4 pide *revenue mensual con créditos e impuestos, normalizado a USD*. `billing_monthly` trae 3 monedas (160 USD, 51 ARS, 29 EUR) y `exchange_rate_to_usd`. Evidencia: notebook, celdas de normalización a USD.
 - **Hallazgos.**
   1. Las facturas en USD traen tasas entre 0,85 y 1,12 (deberían ser 1).
@@ -81,12 +92,19 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
 - **Opciones.** (A) aplicar la tasa provista; (B) forzar 1 solo para USD; (C) tratar los montos como USD y registrar moneda y tasa como atributos con flags de inconsistencia.
 - **Propuesta.** Conservar en Silver monto, moneda y tasa originales (sin perder el dato de origen) y calcular `revenue_usd = subtotal − credits + taxes` con la opción **C**, marcando `flag_fx_usd_distinto_de_1` y `flag_moneda_inconsistente`. Si el docente indica aplicar la tasa, el cambio es una sola expresión porque los datos originales se conservan.
 - **Estado.** Consultado con el docente (2026-09-28): la inconsistencia es **intencional** y para la entrega 1 corresponde documentar el problema y las posibles soluciones. Se mantienen las tres opciones con su impacto; la **C** es la preferida por la evidencia. Se resuelve antes de construir el mart `revenue_by_org_month`, previsto para la entrega final (F-02).
+- **Resolución (final, 27/11/2026): opción B.** La consigna pide para `revenue_by_org_month` "revenue en USD, créditos, impuestos y **FX aplicado**", y la consulta 4 pide revenue "normalizado a USD". La opción C, aunque la evidencia la sugería, no aplica ninguna conversión y no cumple ese requisito. En tanto, la opción B aplica la tasa informada a ARS y EUR y corrige lo que es inequívocamente un error del dato: una tasa de USD a USD distinta de 1.
+  - Revenue del período: **A** USD 164.184,90 · **B** USD 164.293,06 (aplicada) · **C** USD 211.294,58, medidos con el pipeline (`evidence/final/f02_revenue.json`).
+  - La duda de fondo, que los montos en ARS parecen estar ya en escala de USD, no se oculta. Silver conserva los montos originales y el mart incluye `revenue_usd_no_fx` (opción C) y la bandera `org_currency_changes`. Si el negocio confirmara que los montos ya están en USD, el cambio es una expresión en `src/batch/silver_billing.py`.
 
-## D-09 · Subtotales negativos y créditos nulos (propuesta corregida)
+## D-09 · Subtotales negativos y créditos nulos
 - **Medido.** 13 subtotales negativos y 137 credits nulos. Las 13 facturas negativas tienen taxes positivo: taxes/subtotal ≈ -0,21. Las otras 227 tienen ratio ≈ +0,21. La regla observada es taxes ≈ 0,21 × abs(subtotal), redondeado.
 - **Decisión propuesta.** Conservar subtotal y taxes originales; marcar flag_subtotal_negativo y flag_signo_impuesto. No afirmar que sean notas de crédito válidas ni corregir signos automáticamente.
 - **Supuesto.** credits NULL → 0 sólo para las comparaciones exploratorias y un cálculo provisional, con flag_credits_imputado. La interpretación contable y el efecto en revenue siguen abiertos hasta el mart de revenue (entrega final).
 - **Consecuencia.** Se corrige la explicación anterior sin alterar datos ni cifras del perfil. FX, signo del impuesto y ausencia de créditos se resuelven como contratos explícitos.
+- **Resolución (final, 27/11/2026): aceptada como se propuso.**
+  - Créditos nulos se toman como 0, con la regla `credits_null` (acción *corregido*, bandera `credits_imputed`): 137 facturas.
+  - Subtotales negativos (13) e impuestos con signo distinto del subtotal (13) **se conservan** y se marcan (`subtotal_negative`, `tax_sign_inconsistent`, acción *marcado*). El revenue los suma tal cual: no se afirma que sean notas de crédito ni se corrigen signos.
+  - Todo queda en el registro de calidad de facturación (D-22).
 
 ## D-10 · Dialecto CSV
 - **Contexto.** Los CSV siguen RFC 4180: los campos con comas van entre comillas y las comillas internas se duplican (`""`). Spark usa por defecto la barra invertida como escape: con esa configuración `tags_json` se cortaba en la primera coma interna (45 recursos con `pii:true` detectados en lugar de 85).
@@ -266,3 +284,208 @@ Estados: `Aceptada` (implementada o acordada) · `Propuesta` (falta validarla co
   - **Responsables por ámbito** según los roles del plan de trabajo, con un rol revisor distinto.
 - **Descartado.** *Catálogo escrito a mano*: se desactualiza sin aviso con el primer cambio de esquema. *Herramienta de catálogo externa (DataHub, OpenMetadata)*: requiere un servicio más que montar para 20 tablas; queda como mejora si el proyecto crece. *Hashear `email` ya en Bronze*: rompería la regla de que Bronze conserva el dato tal como llegó; como no se propaga, el riesgo se controla por minimización.
 - **Consecuencias.** El diccionario de datos de la final parte de este catálogo. Los pendientes de gobierno pasan al backlog (E2-14): alertas, token de solo lectura para el consumo, política de retención, medición de la frescura O4 y confirmación de responsables.
+
+## D-22 · Facturación en Silver y mart `revenue_by_org_month` (entrega final, F-02)
+- **Contexto.** La consigna pide el mart `revenue_by_org_month` (grano `org_id, month`, con "revenue en USD, créditos, impuestos y FX aplicado", §7.3) y la consulta 4, "revenue mensual con créditos e impuestos aplicados, normalizado a USD" (§7.4). En el dataset hay 240 facturas, exactamente una por organización y mes (80 × junio, julio y agosto de 2025), en tres monedas: 160 USD, 51 ARS y 29 EUR. Se resolvieron D-08 (opción B) y D-09.
+- **Decisión.**
+  - **B4 · `silver/billing_monthly`**, una fila por factura, desde la última foto de Bronze:
+    - montos originales sin tocar (`*_original`, `fx_reported`);
+    - tasa aplicada (`fx_applied`), montos en USD y `revenue_usd = (subtotal − créditos + impuestos) × fx_applied`, en decimal exacto;
+    - para comparar, el revenue con las políticas A (`revenue_usd_fx_reported`) y C (`revenue_usd_no_fx`).
+  - **Reglas de calidad**, con las mismas acciones que en eventos (D-15) y registro por factura en `quarantine/source=billing_monthly_silver`:
+    - *rechazado*: claves nulas, montos nulos, moneda desconocida, tasa inválida fuera de USD;
+    - *corregido*: `credits_null` (137) y `fx_usd_rate_not_1` (160);
+    - *marcado*: `subtotal_negative` (13), `tax_sign_inconsistent` (13) y `org_currency_changes` (150 facturas de 50 organizaciones).
+  - **G4 · `gold/revenue_by_org_month`**, una fila por organización y mes (240), con atributos de la organización, montos en USD, moneda, tasa informada y aplicada, banderas y `revenue_usd_no_fx`.
+  - **Sin partición**: 240 filas; particionar por mes solo crearía tres archivos diminutos.
+  - **Conciliación**: Bronze = Silver + rechazados; cada regla de corrección o marca = su bandera en Silver; facturas, revenue, créditos e impuestos de Gold = Silver, al centavo. Si algo no cierra, el proceso falla.
+  - **Integración**: etapa `revenue` de `run_pipeline.py`, tablas en `check_idempotency.py` y en el catálogo.
+- **Descartado.** *Opción A* (la tasa informada tal cual): aplicaría tasas de 0,85 a 1,12 a montos que ya están en USD. *Opción C*: no aplica conversión y no cumple "FX aplicado". Se conserva como columna para comparar. *Rechazar las facturas inconsistentes*: son el 100 % de las USD y saldrían todas del revenue.
+- **Consecuencias.** Revenue del período: USD 164.293,06, del que USD 1.643,49 son créditos y USD 32.218,23 impuestos. La consulta 4 de Cassandra (B-06) parte de este mart.
+
+## D-23 · Soporte en Silver y mart `tickets_by_org_date` (entrega final, F-02b)
+- **Contexto.** La consigna pide el mart `tickets_by_org_date` (grano `org_id, date, severity`, con "conteos, SLA breach rate y CSAT promedio", §7.3) y la consulta 3, "evolución de tickets críticos y tasa de SLA breach por día durante los últimos 30 días" (§7.4). El dataset tiene 1.000 tickets de 80 organizaciones, del 09/05 al 31/08/2025: 56 críticos, 204 altos, 328 medios y 412 bajos. No hay claves nulas, severidades desconocidas ni resoluciones anteriores a la creación. Sí hay dos problemas en el CSAT, que el diccionario define de 1 a 5:
+  - 40 valores fuera de escala: 11 en 0, 28 en 6 y 1 en 7;
+  - 172 tickets sin resolver (de 240 abiertos) con CSAT informado.
+- **Decisión.**
+  - **B5 · `silver/support_tickets`**, una fila por ticket, desde la última foto de Bronze, con:
+    - `is_resolved`;
+    - `resolution_days` (NULL si sigue abierto);
+    - `csat` apto para promediar y el original en `csat_original`;
+    - las banderas de calidad.
+  - **Reglas de calidad**, con las acciones de D-15 y registro por ticket en `quarantine/source=support_tickets_silver`:
+    - *rechazado*: `key_null`, `severity_unknown`, `resolved_before_created` (hoy, 0 tickets);
+    - *corregido*: `csat_out_of_range` (40). El CSAT queda en NULL para el promedio, y el valor original se conserva.
+    - *marcado*: `csat_without_resolution` (172). El CSAT se conserva y cuenta en el promedio.
+  - **G5 · `gold/tickets_by_org_date`**, una fila por organización, día de creación y severidad (984 filas). Tiene:
+    - conteos (tickets, resueltos, abiertos, con SLA incumplido);
+    - `sla_breach_rate` = incumplidos / tickets;
+    - `csat_avg` con su base `csat_responses`;
+    - `avg_resolution_days` de los resueltos;
+    - conteos de calidad (`csat_excluded`, `csat_open_responses`);
+    - nombre y plan de la organización.
+  - **`ticket_date` = día de creación.** La consulta 3 sigue la demanda de soporte por día, y un ticket abierto no tiene fecha de resolución. La consigna llama `date` a la columna; se usa un nombre equivalente, como permite el diseño de referencia, para no usar una palabra reservada de SQL.
+  - **Nombres sin ambigüedad.** En Gold los conteos se llaman `tickets_sla_breached` y `csat_open_responses`, no `sla_breached` ni `csat_without_resolution`, porque en Silver esos nombres son booleanos. Así cada columna tiene un solo significado en el catálogo.
+  - **Sin partición:** son 984 filas.
+  - **Conciliación:** Bronze = Silver + rechazados, y cada regla = su bandera. Tickets, SLA incumplidos y respuestas de CSAT de Gold = Silver, con una fila por clave. Si algo no cierra, el proceso falla.
+  - **Integración:**
+    - etapa `support` de `run_pipeline.py`;
+    - tablas de `check_idempotency.py`;
+    - entradas en el catálogo.
+- **Descartado.**
+  - *Promediar el CSAT tal como viene* (3,30): mezcla valores que no existen en la escala.
+  - *Truncar a 1 y 5*: inventa respuestas.
+  - *Excluir también el CSAT de tickets abiertos* (3,27 con 543 respuestas): descarta 163 respuestas válidas sin evidencia de que sean erróneas.
+  - *Fecha de resolución como `date`*: dejaría afuera los 240 tickets abiertos.
+- **Consecuencias.**
+  - CSAT promedio del período: 3,24 sobre 706 respuestas válidas.
+  - SLA incumplido: 95 de 1.000 tickets (9,5 %).
+  - Resolución promedio: 4,3 días.
+  - En los últimos 30 días (02/08 al 31/08) hubo 246 tickets, 17 de ellos críticos, y 30 incumplieron el SLA. La consulta 3 de Cassandra (F-03) parte de este mart, y su diseño (por organización o global) se decide en ese paquete.
+
+## D-24 · Mart de Producto `genai_tokens_by_org_date` (entrega final, F-02c)
+- **Contexto.** La consigna pide el mart `genai_tokens_by_org_date` (grano `org_id, date`, con "tokens totales y costo estimado cuando existan", §7.3) y la consulta 5, "tokens GenAI y costo estimado por día, cuando existan" (§7.4). En Silver hay 4.158 eventos del servicio genai de 27 organizaciones:
+  - 1.026 eventos v1, del 03/07 al 17/07/2025, **sin** el campo `genai_tokens` (USD 7.394,53);
+  - 3.132 eventos v2, del 18/07 al 31/08/2025, **todos** con tokens (2.558.359 en total; USD 22.149,90).
+  Ningún evento de otro servicio trae tokens. Dos eventos v2 informan 0 tokens.
+- **Decisión.**
+  - **G6 · `gold/genai_tokens_by_org_date`**, una fila por organización y día con uso de genai (1.131 filas), desde `silver/usage_events_enriched`. Tiene:
+    - `genai_tokens`;
+    - `genai_cost_usd` en decimal exacto;
+    - la cobertura de la medición (`events`, `token_events`, `tokens_coverage`);
+    - los costos negativos marcados en Silver (`negative_cost_events`, `negative_cost_usd`);
+    - nombre, plan e industria de la organización.
+  - **"Cuando existan" = NULL, no cero.** Los 283 días de organización anteriores al 18/07 quedan en el mart con su costo y `genai_tokens` NULL, porque la ausencia del campo en v1 no significa que no hubo consumo (E1, `diseno_integrado.md`). Un 0 informado en v2 sí es una medición y queda como 0.
+  - **Costo estimado = costo de uso del servicio genai.** Es la suma de `cost_usd_increment` de sus eventos, el mismo criterio que el mart FinOps (D-16), con los costos negativos marcados incluidos. Se llama "estimado" porque sale de los eventos de uso, no de la factura.
+  - **`usage_date`** como columna de fecha (la consigna la llama `date`), igual que en el mart FinOps.
+  - **Sin partición:** 1.131 filas en un archivo de 17 KB.
+  - **Sin reglas de calidad nuevas:** las de eventos ya se aplicaron en Silver (D-15).
+  - **Conciliación:**
+    - una fila por clave;
+    - eventos, tokens y costo iguales a Silver;
+    - filas, tokens y costo iguales a las filas `service = genai` de `org_daily_usage_by_service`, porque los dos marts no pueden dar cifras distintas del mismo consumo.
+    Si algo no cierra, el proceso falla.
+  - **Integración:**
+    - etapa `genai` de `run_pipeline.py`;
+    - tabla en `check_idempotency.py`;
+    - entrada en el catálogo.
+- **Descartado.**
+  - *Costo = tokens × precio por token*: el dataset no trae tarifa, y la relación costo/tokens por evento va de −65,6 a 3.226 USD por mil tokens (mediana 4,18), así que no hay un precio implícito que se pueda usar.
+  - *Dejar afuera los días v1*: el costo genai de esas dos semanas (USD 7.394,53) desaparecería de la vista de Producto.
+  - *Tokens v1 = 0*: afirmaría un consumo nulo que nadie midió.
+  - *Usar las filas genai del mart FinOps*: daría las mismas cifras, pero sin la cobertura de la medición. Y la consulta 5 en Cassandra necesita su propia tabla de todos modos (una tabla por consulta, D-17).
+- **Consecuencias.**
+  - Del 18/07 al 31/08, el servicio genai consumió 2.558.359 tokens a un costo estimado de USD 22.149,90.
+  - En todo el período, el costo genai fue de USD 29.544,43.
+  - La consulta 5 de Cassandra (F-03) parte de este mart. La evidencia trae su referencia por organización y por día.
+
+## D-25 · Consultas 3, 4 y 5 en Cassandra: vistas por alcance (entrega final, F-03)
+- **Contexto.** La consigna pide responder cinco consultas desde Cassandra/AstraDB, con el CQL, la justificación query-first y una captura o salida reproducible de cada una (§7.4). Las consultas 1 y 2 están desde la entrega 2 (D-17). Las tres nuevas no nombran una organización, a diferencia de la 1 y la 2:
+  - consulta 3: tickets críticos y tasa de SLA incumplido por día, últimos 30 días;
+  - consulta 4: revenue mensual con créditos e impuestos, en USD;
+  - consulta 5: tokens GenAI y costo estimado por día.
+  Los marts de Gold no tienen la forma de estas respuestas: `tickets_by_org_date` separa por severidad y por organización, y los otros dos, por organización. Cassandra no agrupa entre particiones ni calcula una tasa sobre varias filas.
+- **Decisión.**
+  - **Una tabla por consulta, ya agregada en Spark (G7)**, como `top_services_by_org_14d` para la consulta 2:
+    - `support_daily_by_scope` (consulta 3);
+    - `revenue_by_scope_month` (consulta 4);
+    - `genai_daily_by_scope` (consulta 5).
+    Están en Gold (Parquet) y en Cassandra, con las mismas columnas (Cassandra cambia `gold_processed_ts` por `loaded_at`).
+  - **Partición = `scope`**: `'all'` para el total de organizaciones, o un `org_id`. La consigna no dice si las consultas son del total o de una organización, y con esta clave la misma tabla y la misma consulta responden las dos preguntas, cambiando solo el valor de la partición. Cada consulta lee una sola partición, sin `ALLOW FILTERING`.
+  - **Clustering = la fecha, `DESC`**: el rango de 30 días se lee en orden y lo más reciente sale primero.
+  - **Las tasas se recalculan desde los conteos**: incumplidos / tickets del día. Promediar las tasas de cada organización le daría el mismo peso a un día con 1 ticket que a uno con 20. `critical_sla_breach_rate` queda en NULL los días sin tickets críticos.
+  - **Los tokens mantienen la regla de D-24**: la suma de días sin medición sigue en NULL.
+  - **Las consultas usan `scope = 'all'`.** El "hoy" es el último día con datos (31/08/2025), igual que en las consultas 1 y 2. `cql/02_queries.cql` tiene las cinco. Una prueba verifica que la consulta calculada en Spark pida lo mismo que la de CQL: misma tabla, mismo filtro y mismas columnas.
+  - **Verificación en dos niveles:**
+    - en Spark, el total y la suma de las organizaciones de cada vista coinciden con su mart de Gold;
+    - en Cassandra, filas y medida coinciden con Gold partición por partición, y cada consulta devuelve lo mismo que Spark.
+    Si algo no cierra, el proceso falla.
+  - **Cambios en el código existente:**
+    - `src/serving/cassandra.py` toma la clave de partición de cada tabla en lugar de suponer `org_id`;
+    - `run_serving_astra.py` carga y consulta las cinco tablas, y escribe en `evidence/final/f03_serving.json`, sin tocar la evidencia de la entrega 2;
+    - `check_idempotency.py` compara las cinco tablas de Cassandra.
+- **Descartado.**
+  - *Consultar los marts por organización y sumar en el cliente*: 80 lecturas para la consulta 3, y la tasa se calcularía fuera de la base.
+  - *Una partición única por tabla con todas las organizaciones como clustering*: la partición crece con cada organización y no responde "el total" sin agregar.
+  - *Tablas separadas para el total y para cada organización*: el doble de tablas para la misma consulta.
+  - *Calcular las vistas dentro de `run_serving_astra.py`*: no quedarían en el lago para conciliarlas sin conexión, ni para rehacer la carga.
+- **Consecuencias.**
+  - Las vistas tienen 1.059, 243 y 1.191 filas.
+  - Consulta 3, del 02/08 al 31/08: 246 tickets, 17 críticos (en 15 días) y 30 con SLA incumplido. Ninguno de los críticos incumplió.
+  - Consulta 4: revenue de USD 60.492,83 en junio, 54.037,58 en julio y 49.762,65 en agosto (total 164.293,06, política B).
+  - Consulta 5: 60 días, 45 de ellos con tokens medidos.
+  - Las capturas del CQL Console van en `evidence/final/capturas/`.
+
+## D-26 · Normalización de servicios y regiones (entrega final, F-06)
+- **Contexto.** La consigna pide, en Silver, "normalización de números, fechas, regiones y servicios" (§4.4). `service` y `region` son claves de agrupación y de cruce: el mart FinOps agrupa por servicio, las consultas 1 y 2 filtran por él, y los eventos se cruzan con `resources`. Una variante de escritura ("Compute", " us-east") partiría una categoría en dos filas sin que nada falle.
+  Medido sobre el lago:
+  - eventos: 43.200, con 6 servicios y 7 regiones;
+  - `resources`: 400, con los mismos 6 servicios y las mismas 7 regiones;
+  - `customers_orgs`: 80, con 7 valores de `hq_region`.
+  Todos los valores están en minúsculas y sin espacios, en Landing, en Bronze y en Silver. Los 6 servicios son los que nombra la consigna (§3), que no enumera las regiones. Cada uno de los 43.200 eventos tiene el mismo servicio y la misma región que su recurso.
+- **Decisión.**
+  - **`code()`** (`src/common/normalize.py`): minúsculas y sin espacios en los extremos. Se aplica al escribir Silver:
+    - `service` y `region` de los eventos, en el batch (B2) y en el stream (S2);
+    - `service` y `region` de `resources`;
+    - `hq_region` de `customers_orgs`.
+    Bronze conserva el valor original, así que cualquier normalización se puede rastrear.
+  - **Dominio explícito:** `SERVICES` (los 6 de la consigna) y `REGIONS` (las 7 del dataset).
+  - **Verificación en cada ejecución:** etapa `normalization` de `run_pipeline.py` (`scripts/check_normalization.py`). Compara Bronze con Silver por columna y cuenta:
+    - las variantes que `code()` cambió;
+    - los valores fuera del dominio;
+    - los eventos cuyo servicio o región no coinciden con los de su recurso.
+    Si hay valores fuera del dominio o eventos que no coinciden, la etapa falla y el pipeline se detiene antes de Gold. La evidencia queda en `evidence/final/f06_normalizacion.json`.
+  - **Sin tabla de mapeo de variantes:** no aparece ninguna. Si apareciera una que `code()` no resuelve (por ejemplo, "us-east-1"), la verificación la muestra fuera del dominio y el mapeo se agrega en `normalize.py`, con la medición que lo justifique.
+- **Descartado.**
+  - *Una tabla de mapeo "por las dudas"* ("US East" → "us-east", etc.): serían reglas para datos que no existen, y no se podría mostrar que funcionan sobre el dataset.
+  - *Mandar a cuarentena los eventos con un servicio desconocido*: hoy no hay ninguno, y frenar el pipeline hace visible el problema sin descartar costos en silencio.
+  - *Normalizar en Bronze*: Bronze guarda los valores tal como llegaron de Landing (solo tipados), y es la referencia para ver qué cambió Silver.
+- **Consecuencias.**
+  - Hoy `code()` no cambia ningún valor: 0 variantes y 0 valores fuera del dominio. Silver, Gold y Cassandra quedan iguales.
+  - El pipeline gana una etapa de unos 20 segundos.
+  - Las pruebas de este paquete verifican la normalización en las cuatro rutas que escriben estos códigos en Silver (batch, stream, `resources` y organizaciones). También verifican que la comprobación detecte una variante y un valor fuera del dominio.
+
+## D-27 · Modo demo con la muestra y plan B (entrega final, F-07)
+- **Contexto.** La consigna pide una demostración remota con un dataset reducido y reproducible, logs, capturas y salidas guardadas, y un plan alternativo si fallan los recursos locales, AstraDB o la conectividad (§8.4). El 15/11 se había probado a mano que `data/sample/` (20 filas por CSV y un archivo de eventos) corre de Bronze a Gold. Había dos trabas:
+  - `landing_check` exigía los conteos del dataset completo;
+  - había que cambiar las rutas a mano.
+- **Decisión.**
+  - **`run_pipeline.py --muestra`** corre el mismo pipeline, con los mismos scripts, sobre `data/sample/`, en un lago aparte (`datalake/_muestra/`, ya ignorado por git). El lago completo no se toca: `--clean` de la muestra solo vacía el lago de la muestra.
+    - Como las rutas se fijan al importar `src/common/config.py`, el modo demo vuelve a lanzar el script con `DATALAKE_ROOT` y `LANDING_PATH` en el entorno.
+    - La evidencia va a `evidence/final/f_pipeline_muestra.json`.
+  - **La muestra nunca se carga en AstraDB**, aunque haya credenciales. La carga reemplaza por clave y borra lo que no está en Gold (D-17), así que cargar la muestra dejaría en Cassandra solo sus datos. Las consultas en Astra se muestran sobre la carga del dataset completo.
+  - **`check_common.py --muestra`** compara contra 20 filas por CSV y ninguna mal formada. No exige el conteo de recursos con PII, que es propio del dataset completo.
+  - **Plan B en tres niveles**, en `docs/final/plan_b_demo.md`:
+    1. todo funciona: modo demo en vivo y consultas en el CQL Console;
+    2. AstraDB o Internet no responden: `scripts/run_queries_offline.py` calcula las cinco consultas con Spark sobre Gold y las compara con lo que devolvió Cassandra en `evidence/final/f03_serving.json`;
+    3. falla la máquina: otro integrante corre el modo demo, o se muestra la evidencia guardada, diciendo que es guardada.
+- **Descartado.**
+  - *Usar la muestra en el lago principal*: borraría el lago completo antes de la demo.
+  - *Cargar la muestra en un keyspace aparte de Astra*: otra base que mantener y despertar, para mostrar las mismas consultas sobre 20 filas.
+  - *Grabar un video como plan B*: no permite responder preguntas sobre los datos. Lo guardado (evidencia, capturas, logs) sí.
+- **Consecuencias.**
+  - En el equipo de referencia (ver D-28), la muestra corre completa en unos 6 minutos y 20 segundos: 360 eventos y las 13 etapas en "ok", con AstraDB omitida. En el ensayo de la demo del 05/12, en el mismo equipo, tardó 4 minutos y 31 segundos: el tiempo varía con la carga de la máquina, por eso se informa "unos 5 minutos". El guion de la demo, con el tiempo de cada etapa, está en `docs/final/guion_demo.md`.
+  - Como la muestra no conserva la integridad referencial (`data/README.md`), hay tickets y eventos de organizaciones que no están en la muestra. Los marts los conservan con el nombre vacío: 14 de 20 filas de soporte y 31 de 38 de GenAI.
+
+## D-28 · Orden de llegada de los eventos (entrega final, F-07)
+- **Contexto.** El stream toma los archivos de `usage_events_stream/` por fecha de modificación, un archivo por micro-lote (D-13). De ese orden depende qué eventos quedan dentro del watermark de 24 horas, es decir, `silver/usage_events_live` y la marca a tiempo / tardío (`arrival_path`) de cada evento. El dataset no trae un orden de llegada: es la fecha en que se copió cada archivo en cada equipo. Se midieron tres órdenes distintos:
+  - **1.428** eventos a tiempo en el **equipo de referencia**, el que generó la evidencia de la final (`evidence/final/f_pipeline_run.json`, con su entorno registrado): mismo resultado en la entrega 2, en la final y en cada ejecución. Las 120 fechas son distintas, pero no siguen el orden de los nombres: el primer archivo por fecha es `events_part_0004.jsonl`;
+  - **1.439** con fechas empatadas al milisegundo (archivos copiados en el mismo instante; el orden queda librado al sistema de archivos);
+  - **1.436** con las fechas en el orden de los nombres, el mismo número en dos ejecuciones desde cero.
+  El README de la entrega 2 informaba 1.439 y la evidencia, 1.428.
+- **Decisión.**
+  - **No se modifican las fechas de los archivos de Landing.** Landing es inmutable (D-02), y la fecha de modificación es el dato de llegada que guarda Bronze (`arrival_ts`).
+  - **`check_common.py` registra el orden en cada ejecución**, sin fallar:
+    - cuántos archivos tienen fechas distintas al milisegundo;
+    - si el orden por fecha coincide con el de los nombres;
+    - cuáles son los primeros por fecha.
+    Así, una diferencia entre equipos tiene explicación en la evidencia de cada ejecución.
+  - **Qué depende del orden y qué no:**
+    - *dependen*: `usage_events_live` (filas), la proporción entre eventos a tiempo y tardíos recuperados, y `late_events` en `org_daily_usage_by_service`;
+    - *no dependen*: los 43.200 eventos de Silver, las reglas de calidad (2.038 unidades inferidas y 211 costos negativos), el costo y los requests de cada mart (la huella de Gold es la misma, `144780998816`), los marts nuevos y las cinco consultas.
+- **Descartado.**
+  - *Reescribir las fechas en el orden de los nombres antes de ingerir*: daría el mismo número en todos los equipos, pero cambiaría el dato de llegada de Landing.
+  - *Ordenar por nombre dentro del stream*: el origen de archivos de Spark ordena por fecha de modificación y no tiene otra opción.
+- **Consecuencias.**
+  - La idempotencia no se ve afectada: re-ejecutar en el mismo equipo no vuelve a leer los archivos (checkpoint) y da los mismos números.
+  - Quien siga el README en otro equipo (F-07b) puede obtener otro número de eventos a tiempo, sin que eso sea un error. Lo que tiene que coincidir son los totales que no dependen del orden.

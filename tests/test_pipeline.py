@@ -59,6 +59,34 @@ class PipelineTests(unittest.TestCase):
             got = pipeline.summarize("g1_gold_finops", since="20261115T000000Z-bbbb")
         self.assertEqual((got["run_id"], got["balances_ok"]), ("20261115T010000Z-cccc", False))
 
+    def test_sample_mode_relaunches_on_the_sample_landing_and_its_own_lake(self):
+        sample_lake = Path(self._tmp.name) / "datalake" / "_muestra"
+        with mock.patch.object(pipeline, "SAMPLE_LAKE", sample_lake), \
+                mock.patch.object(pipeline.subprocess, "run", return_value=mock.Mock(returncode=0)) as run:
+            self.assertEqual(pipeline.relaunch_with_sample(), 0)
+        env = run.call_args.kwargs["env"]
+        self.assertEqual((env["PIPELINE_MUESTRA"], env["DATALAKE_ROOT"], env["LANDING_PATH"]),
+                         ("1", str(sample_lake), str(REPO_ROOT / "data" / "sample")))
+
+    def test_sample_lake_is_not_a_zone_that_clean_empties(self):
+        self.assertTrue(pipeline.SAMPLE_LAKE.is_relative_to(REPO_ROOT / "datalake"))   # ignorado por git
+        self.assertNotIn(pipeline.SAMPLE_LAKE, pipeline.DERIVED)
+
+    def test_sample_mode_never_loads_astra_even_with_credentials(self):
+        env = {"PIPELINE_MUESTRA": "1", "ASTRA_DB_APPLICATION_TOKEN": "x", "ASTRA_SECURE_BUNDLE_PATH": "y"}
+        out = Path(self._tmp.name) / "evidence"
+        with mock.patch.dict(pipeline.os.environ, env), \
+                mock.patch.object(pipeline.sys, "argv", ["run_pipeline.py", "--muestra", "--desde", "serving_astra"]), \
+                mock.patch.object(pipeline, "RUNS", Path(self._tmp.name) / "_runs"), \
+                mock.patch.object(pipeline, "EVIDENCE_DIR", out), \
+                mock.patch.object(pipeline, "environment", return_value={}), \
+                mock.patch.object(pipeline.subprocess, "run") as run:
+            self.assertEqual(pipeline.main(), 0)
+        run.assert_not_called()                                    # ningún script, y menos run_serving_astra.py
+        record = json.loads((out / "final" / "f_pipeline_muestra.json").read_text())
+        self.assertEqual(record["etapas"][0]["estado"], "omitida")
+        self.assertIn("--muestra", record["etapas"][0]["motivo"])
+
 
 if __name__ == "__main__":
     unittest.main()
