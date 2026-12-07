@@ -76,22 +76,19 @@ integrante en toda la final, más su parte de la presentación y el ensayo.
 
 Se actualiza al abrir y al integrar cada PR. Estado: Pendiente · En curso · En revisión · Hecho.
 
-| ID | Aprobó | Estado | Horas reales | Fecha de cierre | PR |
-|---|---|---|---:|---|---|
-| F-02a | Stephanie (pendiente) | En revisión | | | #3 |
-| F-01 | Gianluca (pendiente) | En revisión | | | #4 |
-| F-02b | Tomas (pendiente) | En revisión | | | #5 |
-| F-02c | Agustín (pendiente) | En revisión | | | #6 |
-| F-03 | Tomas (pendiente) | En revisión | | | #7 |
-| F-06 | Stephanie (pendiente) | En revisión | | | #8 |
-| F-07 | Gianluca (pendiente) | En revisión | | | #9 |
-| F-07b | Antonio | Pendiente: se ejecuta sobre `final` con F-07 integrado | | | |
-| F-05 | Gianluca (pendiente) | En revisión | | | #10 y el PR de cierre (`f/05b-cierre`) |
-| F-09 | Todos | En curso: presentación corregida, guion con la demo y ensayo de la demo del 05/12 | | | |
-| F-10 | Gianluca | Pendiente | | | |
+| ID | Estado | Horas reales | Fecha de cierre | PR |
+|---|---|---:|---|---|
+| F-02a | Integrado | | 07/12 | #3 |
+| F-01 | Integrado | | 07/12 | #4 |
+| F-02b | Integrado | | 07/12 | #5 |
+| F-02c | Integrado | | 07/12 | #6 |
+| F-03 | Integrado | | 07/12 | #7 |
+| F-06 | Integrado | | 07/12 | #8 |
+| F-07 | Integrado | | 07/12 | #9 |
+| F-05 | Integrado | | 07/12 | #10 y el PR de cierre (`f/05b-cierre`) |
+| F-09 | Hecho: presentación y video publicados; ensayo de la demo del 05/12 | | 07/12 | |
+| F-10 | Entrega del 07/12 | | 07/12 | |
 
-Los PR se abrieron el 04/12, encadenados: cada uno tiene como base la rama del anterior y pasa a tener `final` como base
-cuando se integra el anterior. Se integran en este orden, con *Create a merge commit*.
 
 ## 6. Riesgos
 

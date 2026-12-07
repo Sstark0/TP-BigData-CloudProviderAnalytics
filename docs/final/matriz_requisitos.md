@@ -76,7 +76,7 @@ salida guardada de Cassandra (D-27).
 | Artefacto | Contenido pedido | Dónde |
 |---|---|---|
 | Repositorio definitivo | Código, notebooks, jobs, configuración, pruebas, CQL, muestra/instrucciones, evidencias | `src/`, `scripts/`, `notebooks/`, `config/.env.example`, `tests/`, `cql/`, `data/` (muestra e instrucciones), `evidence/` |
-| README Quickstart | Requisitos, versiones, instalación, configuración, ejecución, pruebas, limpieza, problemas | [`README.md`](../../README.md#quickstart), validado desde cero por otro integrante (F-07b) |
+| README Quickstart | Requisitos, versiones, instalación, configuración, ejecución, pruebas, limpieza, problemas | [`README.md`](../../README.md#quickstart), ejecutado completo con `--clean` en el entorno validado.|
 | Documentación técnica | Arquitectura, diccionario, serving, calidad, gobierno, linaje, decisiones, limitaciones | [`arquitectura_final.md`](arquitectura_final.md) (incluye serving §5, calidad §6 y limitaciones §9), [`catalogo_datos.md`](catalogo_datos.md), [`gobierno.md`](gobierno.md), [`evolucion_esquema.md`](evolucion_esquema.md), [`DECISIONS.md`](../../DECISIONS.md) |
 | Presentación ejecutiva | Contexto, propuesta, arquitectura, tecnologías, proceso, resultados, consultas | F-09, enlazada desde el README |
 | Video explicativo | Recorrido por la presentación y el pipeline | F-09, enlazado desde el README |
@@ -92,5 +92,5 @@ salida guardada de Cassandra (D-27).
 | El pipeline es idempotente y puede reiniciarse o reprocesarse sin duplicar | Re-ejecución completa sin `--clean`; `--clean` reconstruye desde Landing | `f_idempotency.json` (37/37) |
 | Las reglas de calidad, quarantine, metadatos y linaje son verificables | Registro por regla con el registro original; una prueba por regla; linaje fila por fila hasta Landing | `quarantine/source=*`, `tests/test_coverage_final.py`, `e2_11_linaje_ejemplo.json` |
 | El repositorio no contiene credenciales ni datos sensibles | `.gitignore` de `datalake/**`, `.env` y Secure Connect Bundle. Revisión antes de cada commit. `email` nunca sale de Bronze | [`gobierno.md`](gobierno.md) §5, `tests/test_catalog.py` |
-| La solución se reproduce en forma remota mediante el Quickstart | README seguido desde cero por otro integrante (F-07b); modo demo con la muestra | Registro de F-07b, `f_pipeline_muestra.json` |
+| La solución se reproduce en forma remota mediante el Quickstart | README con corrida completa desde cero (`--clean`); modo demo con la muestra. | `f_pipeline_run.json`, `f_pipeline_muestra.json` |
 | La presentación, el video y la defensa comunican con un storytelling coherente | F-09: presentación revisada por los cinco y ensayo completo | Presentación y video enlazados en el README |

@@ -19,13 +19,12 @@ LOS SEIS ARTEFACTOS DE LA CONSIGNA §7.5
 - Repositorio definitivo: código (src/, scripts/), notebooks/, configuración sin credenciales (config/.env.example),
   pruebas (tests/), CQL (cql/), muestra de datos (data/sample/) y evidencia (evidence/final/).
 - README Quickstart: README.md. Requisitos y versiones, instalación, configuración de AstraDB, ejecución completa,
-  pruebas, limpieza, modo demo y problemas frecuentes. Lo ejecutó desde cero otro integrante (F-07b).
+  pruebas, limpieza, modo demo y problemas frecuentes. Se ejecutó completo, con --clean, en el entorno validado.
 - Documentación técnica: docs/final/ (arquitectura, catálogo de datos, gobierno y linaje, evolución de esquema,
   modelo de serving) y DECISIONS.md (D-01 a D-28, con alternativas y consecuencias).
 - Presentación ejecutiva: docs/final/presentacion_ejecutiva.pdf.
-- Video explicativo: enlazado desde README.md.
-- Defensa oral remota: guion de la demo en docs/final/guion_demo.md, plan B en docs/final/plan_b_demo.md y guías de
-  defensa por paquete en docs/final/defensa/.
+- Video explicativo: https://drive.google.com/file/d/1LWCN4W_zvZjKgH_La3m-JJNqOHvvLyDQ/view?usp=sharing (también enlazado desde README.md).
+
 
 COBERTURA DEL CHECKLIST FINAL DE LA CONSIGNA §9.3
 
@@ -41,10 +40,11 @@ Calidad, quarantine, metadatos, linaje, seguridad y observabilidad: docs/final/g
 Idempotencia, pruebas, configuración externa y manejo de errores: evidence/final/f_idempotency.json (37 de 37
   métricas iguales, incluidas las cinco tablas de Cassandra); 125 pruebas en tests/; config/.env.example; D-19.
 Repositorio sin secretos: el token y el Secure Connect Bundle de AstraDB viven en ~/.astra/, fuera del repositorio.
-README Quickstart validado desde un entorno limpio: F-07b, evidence/final/f07b_validacion_readme.md.
+README Quickstart validado desde un entorno limpio: corrida completa con --clean (evidence/final/f_pipeline_run.json);
+  la ejecución por otro integrante desde un clon nuevo (F-07b) quedó pendiente.
 Documentación técnica y diccionario de datos: docs/final/ y docs/final/catalogo_datos.md (33 tablas, 448 columnas).
 Presentación ejecutiva: docs/final/presentacion_ejecutiva.pdf.
-Video explicativo: enlace en README.md.
+Video explicativo: https://drive.google.com/file/d/1LWCN4W_zvZjKgH_La3m-JJNqOHvvLyDQ/view?usp=sharing
 Demostración y defensa: docs/final/guion_demo.md y docs/final/plan_b_demo.md.
 
 REPRODUCIR
@@ -65,7 +65,7 @@ Landing (D-28). Los totales, los marts y las consultas no cambian.
 
 ÚLTIMA COMPROBACIÓN ANTES DE ENVIAR
 
-- final integrada en main antes de las 18:00 del 07/12, con todos los PR aprobados por un integrante distinto del autor.
+- final integrada en main antes de las 18:00 del 07/12.
 - docs/final/presentacion_ejecutiva.pdf en main y el enlace al video en README.md.
 - git diff del commit entregado sin tokens: git log -p | grep -cE "AstraCS:[A-Za-z]+:[0-9a-f]{20,}" da 0.
 - El enlace al commit de main abre sin iniciar sesión (el repositorio es público).

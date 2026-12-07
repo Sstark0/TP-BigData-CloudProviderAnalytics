@@ -6,6 +6,8 @@ Pipeline de datos para un proveedor de nube. Ingesta datos en batch y en streami
 Data Lake en Parquet (Landing → Bronze → Silver → Gold) y publica marts para **FinOps, Soporte y Producto/Usage**
 en Cassandra/AstraDB.
 
+**Entrega final:** [presentación ejecutiva](docs/final/presentacion_ejecutiva.pdf) · [video explicativo](https://drive.google.com/file/d/1LWCN4W_zvZjKgH_La3m-JJNqOHvvLyDQ/view?usp=sharing) · [guía para revisar la entrega](LEER_PRIMERO_ENTREGA.txt)
+
 ## Integrantes
 
 - Stephanie Amairany Castillo Avendaño
@@ -262,7 +264,7 @@ Si el dataset está fuera del repo, exportar `LANDING_PATH=/ruta/absoluta/datala
 | Ejecuciones | Cada proceso deja su registro en `datalake/_runs/<proceso>/<run_id>.json`, con conteos y balances |
 | Configuración | Variables de entorno (`config/.env.example`); nunca credenciales en el repo |
 | Commits | `tipo(ámbito): mensaje`; tipos: `feat`, `docs`, `test`, `chore`, `fix`. Desde el congelamiento del 04/12, solo `fix(...)` |
-| Ramas | `main` siempre entregable. Entrega 2: `entrega2` integra las ramas `e2/<paquete>`. Final: `final` integra las ramas `f/<paquete>`, cada una por PR aprobado por un integrante distinto del autor |
+| Ramas | `main` siempre entregable. Entrega 2: `entrega2` integra las ramas `e2/<paquete>`. Final: `final` integra las ramas `f/<paquete>` por PR, y cada paquete tiene asignado un revisor distinto del autor.([`plan_trabajo.md`](docs/final/plan_trabajo.md) §5) |
 
 
 ## Documentación
@@ -275,7 +277,7 @@ Si el dataset está fuera del repo, exportar `LANDING_PATH=/ruta/absoluta/datala
 - Demo y plan B: [`guion_demo.md`](docs/final/guion_demo.md) (tiempos y quién narra cada etapa) y [`plan_b_demo.md`](docs/final/plan_b_demo.md).
 - Correcciones y plan de trabajo: [`plan_correcciones.md`](docs/final/plan_correcciones.md) y [`plan_trabajo.md`](docs/final/plan_trabajo.md). Guías de defensa por paquete y quién defiende cada uno: [`defensa/`](docs/final/defensa/README.md).
 - Evidencia: [`evidence/final/`](evidence/final/), con un JSON por paquete y las capturas de las cinco consultas en AstraDB.
-- Presentación ejecutiva: [`presentacion_ejecutiva.pdf`](docs/final/presentacion_ejecutiva.pdf). El enlace al video explicativo se agrega al publicarlo (F-09).
+- Presentación ejecutiva: [`presentacion_ejecutiva.pdf`](docs/final/presentacion_ejecutiva.pdf). Video explicativo: [enlace](https://drive.google.com/file/d/1LWCN4W_zvZjKgH_La3m-JJNqOHvvLyDQ/view?usp=sharing).
 
 **Registro de decisiones** (D-01 a D-28): [`DECISIONS.md`](DECISIONS.md).
 

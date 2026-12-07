@@ -1,6 +1,6 @@
 # Guías de defensa
 
-Cada paquete de la final lo aprobó en GitHub un integrante distinto del autor, y quien lo aprobó es quien lo defiende
+Cada paquete de la final tiene asignado un integrante distinto del autor que lo revisa y lo defiende
 (CF-01 y CF-02 en [`plan_correcciones.md`](../plan_correcciones.md)). Cada guía explica qué resuelve el paquete, qué hay
 que saber explicar, cómo revisar el PR y qué puede preguntar el docente.
 
@@ -16,7 +16,7 @@ que saber explicar, cómo revisar el PR y qué puede preguntar el docente.
 | F-06 · Pruebas de los marts nuevos y normalización | Stephanie | [`f06_pruebas_normalizacion.md`](f06_pruebas_normalizacion.md) | D-26 | #8 |
 | F-07 · Integración, idempotencia, modo demo y plan B | Gianluca | [`f07_integracion.md`](f07_integracion.md) | D-27, D-28 | #9 |
 | F-05 · Documentación final | Gianluca | [`f05_documentacion.md`](f05_documentacion.md) | — | #10 |
-| F-07b · README ejecutado desde cero | Agustín ejecuta y defiende; Antonio aprueba | `evidence/final/f07b_validacion_readme.md` | — | — |
+| F-07b · README ejecutado desde cero | Agustín | No llegó a hacerse antes de la entrega | — | — |
 
 Los componentes de la entrega 2 se defienden según los roles del equipo: batch y calidad (Stephanie), streaming
 (Agustín), Gold y serving (Tomas), plataforma y gobierno (Gianluca). Antonio, líder técnico,
