@@ -8,6 +8,7 @@ Uso (desde la raíz del repositorio, con el venv activo):
     python scripts/run_pipeline.py --clean                          # borra las zonas derivadas y reconstruye
     python scripts/run_pipeline.py --desde gold_finops              # retoma desde una etapa
     python scripts/run_pipeline.py --sin-serving                    # todo menos la carga en AstraDB
+    python scripts/run_pipeline.py --muestra --clean                # demo con data/sample/ en un lago aparte
 
     Para la etapa de AstraDB, antes:  set -a; source ~/.astra/astra.env; set +a
     Sin esas variables, la etapa se omite (queda registrado) y el resto corre igual.
@@ -17,6 +18,16 @@ Limpieza y reinicio (--clean)
     originales, inmutables) ni _runs/ (el historial de ejecuciones). Sin checkpoints, el streaming vuelve a leer
     todos los archivos desde cero. En Cassandra no hace falta borrar: la carga reemplaza las filas por clave y
     elimina las que ya no están en Gold (D-17).
+
+Modo demo (--muestra, B-09)
+    Corre el mismo pipeline sobre data/sample/ (20 filas por CSV y un archivo de eventos) en un lago aparte,
+    datalake/_muestra/, sin tocar el lago completo. Tarda unos minutos y sirve para la demostración remota.
+    - Nunca carga AstraDB: la carga reemplaza las filas por clave y borra las que no están en Gold (D-17), así que
+      cargar la muestra borraría de Cassandra los datos completos. La etapa queda omitida aunque haya credenciales.
+    - landing_check compara contra los conteos de la muestra, no contra los del dataset completo.
+    - La muestra no conserva la integridad referencial (data/README.md): hay eventos, tickets y facturas de
+      organizaciones que no están en la muestra. Los marts los conservan sin nombre de organización.
+    - La evidencia va a evidence/final/f_pipeline_muestra.json.
 
 Registro de la ejecución
     evidence/final/f_pipeline_run.json: quién ejecutó, en qué entorno, resultado de las pruebas y, por
@@ -39,6 +50,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.common.config import BRONZE, CHECKPOINTS, EVIDENCE_DIR, GOLD, LANDING, QUARANTINE, REPO_ROOT, RUNS, SILVER
+
+SAMPLE_LANDING = REPO_ROOT / "data" / "sample"
+SAMPLE_LAKE = REPO_ROOT / "datalake" / "_muestra"        # dentro de datalake/: ya ignorado por git
 from src.common.runlog import latest_run, new_run_id, utc_now
 
 # (etapa, script, argumentos, procesos cuyo registro se resume, ¿opcional?)
@@ -125,10 +139,16 @@ def main() -> int:
     parser.add_argument("--hasta", choices=names, default=names[-1], help="última etapa a ejecutar")
     parser.add_argument("--sin-serving", action="store_true", help="omitir la carga en AstraDB")
     parser.add_argument("--operador", default=os.getenv("USER", "sin informar"), help="quién ejecuta (para el registro)")
-    parser.add_argument("--evidencia", default="f_pipeline_run.json", help="nombre del archivo de evidencia")
+    parser.add_argument("--evidencia", help="nombre del archivo de evidencia en evidence/final/ (por defecto "
+                                            "f_pipeline_run.json, o f_pipeline_muestra.json con --muestra)")
     parser.add_argument("--actualizar-evidencias", action="store_true",
-                        help="que cada etapa reescriba su evidencia en evidence/entrega2 (por defecto va a _runs)")
+                        help="que cada etapa reescriba su evidencia en evidence/ (por defecto va a _runs)")
+    parser.add_argument("--muestra", action="store_true",
+                        help="demo: data/sample/ en datalake/_muestra/, sin AstraDB (ver Modo demo)")
     args = parser.parse_args()
+    if args.muestra and os.getenv("PIPELINE_MUESTRA") != "1":
+        return relaunch_with_sample()
+    args.evidencia = args.evidencia or ("f_pipeline_muestra.json" if args.muestra else "f_pipeline_run.json")
 
     run_id = new_run_id()
     log_dir = RUNS / "pipeline" / run_id
@@ -152,16 +172,22 @@ def main() -> int:
     env = dict(os.environ)
     if not args.actualizar_evidencias:
         env["EVIDENCE_DIR"] = str(log_dir / "evidence")
-    record["evidencias_de_etapas"] = "evidence/" if args.actualizar_evidencias else f"datalake/_runs/pipeline/{run_id}/evidence/"
+    stage_evidence = log_dir / "evidence"
+    inside_repo = stage_evidence.is_relative_to(REPO_ROOT)
+    record["evidencias_de_etapas"] = ("evidence/" if args.actualizar_evidencias else
+                                      f"{stage_evidence.relative_to(REPO_ROOT)}/" if inside_repo else str(stage_evidence))
 
     selected = STAGES[names.index(args.desde): names.index(args.hasta) + 1]
     for name, script, extra, processes, optional in selected:
         stage = {"etapa": name, "script": f"scripts/{script}"}
+        if args.muestra and name == "landing_check":
+            extra = [*extra, "--muestra"]
         if name == "serving_astra":
             missing = [v for v in ("ASTRA_DB_APPLICATION_TOKEN", "ASTRA_SECURE_BUNDLE_PATH") if not os.getenv(v)]
-            if args.sin_serving or missing:
+            if args.muestra or args.sin_serving or missing:
                 stage["estado"] = "omitida"
-                stage["motivo"] = "--sin-serving" if args.sin_serving else "faltan variables: " + ", ".join(missing)
+                stage["motivo"] = ("--muestra: la muestra nunca se carga en AstraDB" if args.muestra else
+                                   "--sin-serving" if args.sin_serving else "faltan variables: " + ", ".join(missing))
                 record["etapas"].append(stage)
                 print(f"[{name}] omitida: {stage['motivo']}")
                 continue
@@ -182,6 +208,16 @@ def main() -> int:
         if stage["estado"] != "ok":
             return finish(record, args.evidencia, ok=False, reason=f"falló la etapa {name} (ver {name}.log)")
     return finish(record, args.evidencia, ok=True)
+
+
+def relaunch_with_sample() -> int:
+    """--muestra: vuelve a lanzar este script con las rutas de la muestra. Las rutas del lago se fijan al importar
+    src/common/config.py, así que se cambian en el entorno de un proceso nuevo y no en este."""
+    SAMPLE_LAKE.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ, PIPELINE_MUESTRA="1", DATALAKE_ROOT=str(SAMPLE_LAKE), LANDING_PATH=str(SAMPLE_LANDING))
+    show = lambda p: f"{p.relative_to(REPO_ROOT)}/" if p.is_relative_to(REPO_ROOT) else str(p)     # noqa: E731
+    print(f"modo demo: landing {show(SAMPLE_LANDING)} · lago {show(SAMPLE_LAKE)}")
+    return subprocess.run([sys.executable, __file__, *sys.argv[1:]], cwd=REPO_ROOT, env=env).returncode
 
 
 def finish(record: dict, filename: str, ok: bool, reason: str = None) -> int:

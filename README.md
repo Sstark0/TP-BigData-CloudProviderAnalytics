@@ -32,7 +32,7 @@ El detalle está en [`docs/entrega2/arquitectura_v2.md`](docs/entrega2/arquitect
 (streaming, watermark, datos tardíos y calidad), cambios respecto de la entrega 1, particiones, claves de
 Cassandra y umbrales.
 
-## Quickstart (entrega 2)
+## Quickstart
 
 Lo probamos en **Linux o WSL2 (Ubuntu) con Python 3.11 y Java 17**. En Windows conviene usar WSL2: sin
 `winutils.exe` Spark no escribe Parquet, y los workers de Python pueden terminar llamando al alias de Microsoft Store.
@@ -71,8 +71,13 @@ source .venv/bin/activate
 python scripts/run_pipeline.py --clean --tests --operador "Tu nombre"
 ```
 
-- **Duración:** unos 8 minutos, 2,5 de ellos de pruebas.
-- **Qué hace:** corre las 67 pruebas, vacía las zonas derivadas y ejecuta las nueve etapas en orden (control de Landing, Bronze batch, Bronze streaming, Silver de eventos, enriquecimiento, reporte de calidad, Gold, anomalías y AstraDB). Si una etapa falla, se corta ahí.
+- **Duración:** unos 15 minutos: 3 de pruebas, 7 de construcción del lago y 6 de carga en AstraDB.
+- **Qué hace:** corre las pruebas, vacía las zonas derivadas y ejecuta las 14 etapas en orden. Si una etapa falla, se corta ahí. Las etapas son:
+  - control de Landing;
+  - Bronze batch y Bronze streaming;
+  - Silver de eventos, enriquecimiento, reporte de calidad y normalización;
+  - Gold FinOps, facturación, soporte, GenAI, vistas de serving y anomalías;
+  - AstraDB.
 - **Registro:** `evidence/final/f_pipeline_run.json` guarda quién lo corrió, el entorno, las pruebas y los conteos de cada etapa. La salida completa queda en `datalake/_runs/pipeline/<run_id>/`.
 - **AstraDB:** si no hay credenciales, esa etapa se saltea (y queda registrado) y el resto corre igual. Ver el paso 4.
 
@@ -97,7 +102,7 @@ python scripts/run_pipeline.py --desde serving_astra
 ```
 
 Las bases del plan Free **hibernan** después de 48 h sin uso: antes de una demo, entrá al portal y hacé clic en *Resume*.
-Las dos consultas para el CQL Console están en [`cql/02_queries.cql`](cql/02_queries.cql).
+Las cinco consultas para el CQL Console están en [`cql/02_queries.cql`](cql/02_queries.cql).
 
 ### Salida esperada
 
@@ -105,17 +110,20 @@ Las dos consultas para el CQL Console están en [`cql/02_queries.cql`](cql/02_qu
 |---|---|
 | Landing | 7 CSV (4.112 filas) y 120 JSONL (43.200 eventos) |
 | Bronze | 4.112 filas y 43.200 eventos, sin rechazos estructurales |
-| Silver | 43.200 eventos únicos: 1.439 a tiempo por el stream y 41.761 tardíos recuperados. 2.038 unidades inferidas y 211 costos negativos marcados |
+| Silver | 43.200 eventos únicos. Unos 1.430 llegan a tiempo por el stream y el resto son tardíos recuperados; el número exacto depende del orden de llegada de los archivos en cada equipo (D-28). 2.038 unidades inferidas y 211 costos negativos marcados. 240 facturas y 1.000 tickets, sin rechazos |
+| Normalización | 6 servicios y 7 regiones; 0 variantes y 0 valores fuera del dominio |
 | Features | 4.580 filas organización × día; costo total USD 147.433,98 |
-| Gold | 11.050 filas organización × día × servicio (huella de contenido `144780998816`) y 15.599 filas de ranking |
+| Gold FinOps | 11.050 filas organización × día × servicio (huella de contenido `144780998816`) y 15.599 filas de ranking |
+| Gold final | Revenue: 240 filas, USD 164.293,06. Soporte: 984 filas. GenAI: 1.131 filas, 2.558.359 tokens. Vistas de las consultas 3 a 5: 1.059, 243 y 1.191 filas |
 | Anomalías | 222 spikes (34 de 34 spikes conocidos) y 208 días con costos negativos |
-| AstraDB | 11.050 + 15.599 filas, iguales a Gold; 2 consultas iguales a Spark |
+| AstraDB | 5 tablas iguales a Gold (11.050, 15.599, 1.059, 243 y 1.191 filas); 5 consultas iguales a Spark |
 
 ### Etapas sueltas y opciones
 
 También se puede correr cada script de `scripts/` por separado, en este orden: `check_common.py`, `run_bronze_batch.py`,
 `run_bronze_streaming.py`, `run_silver_events.py`, `run_silver_enrichment.py`, `report_quality.py`,
-`run_gold_finops.py`, `run_cost_anomalies.py` y `run_serving_astra.py`. Cada uno usa lo que dejó el anterior, así que
+`check_normalization.py`, `run_gold_finops.py`, `run_revenue.py`, `run_support.py`, `run_genai.py`,
+`run_serving_views.py`, `run_cost_anomalies.py` y `run_serving_astra.py`. Cada uno usa lo que dejó el anterior, así que
 si cambia una capa hay que volver a correr las siguientes. Para eso está `run_pipeline.py --desde <etapa>`.
 
 | Opción de `run_pipeline.py` | Efecto |
@@ -124,7 +132,21 @@ si cambia una capa hay que volver a correr las siguientes. Para eso está `run_p
 | `--clean` | Vacía `bronze/`, `silver/`, `gold/`, `quarantine/` y `_checkpoints/`. Nunca toca `landing/` ni `_runs/` |
 | `--desde` / `--hasta` | Ejecuta solo un tramo de etapas |
 | `--sin-serving` | Omite la carga en AstraDB |
-| `--actualizar-evidencias` | Cada etapa reescribe su evidencia en `evidence/entrega2/`; por defecto va a `_runs/pipeline/<run_id>/evidence/` |
+| `--muestra` | Modo demo: corre sobre `data/sample/` en un lago aparte (`datalake/_muestra/`) y nunca carga AstraDB. Ver abajo |
+| `--operador` | Quién ejecuta, para el registro |
+| `--evidencia` | Nombre del registro en `evidence/final/` (por defecto `f_pipeline_run.json`, o `f_pipeline_muestra.json` con `--muestra`) |
+| `--actualizar-evidencias` | Cada etapa reescribe su evidencia en `evidence/`; por defecto va a `_runs/pipeline/<run_id>/evidence/` |
+
+### Modo demo y plan B
+
+```bash
+python scripts/run_pipeline.py --muestra --clean      # unos 6 minutos, sin tocar el lago completo
+python scripts/run_queries_offline.py                  # las cinco consultas sin AstraDB, comparadas con Cassandra
+```
+
+El modo demo usa la muestra de `data/sample/` (20 filas por CSV y un archivo de eventos). Nunca carga AstraDB, porque
+la carga reemplazaría en Cassandra los datos completos por los de la muestra. Qué mostrar si falla AstraDB, la conexión
+o la máquina está en [`docs/final/plan_b_demo.md`](docs/final/plan_b_demo.md).
 
 ### Limpieza y reinicio
 
@@ -140,6 +162,7 @@ si cambia una capa hay que volver a correr las siguientes. Para eso está `run_p
 | `Falta X: ejecutá antes scripts/...` | Una etapa necesita la salida de la anterior: usá `run_pipeline.py --desde <esa etapa>` |
 | `Faltan variables de entorno: ASTRA_...` | Falta `set -a; source ~/.astra/astra.env; set +a` en esa terminal |
 | Timeout o `NoHostAvailable` contra AstraDB | La base hiberna: *Resume* en el portal y esperar a que diga *Active* |
+| Otro número de eventos "a tiempo" en Silver (no 1.428) | Depende del orden en que quedaron las fechas de los archivos de eventos al copiarlos (D-28); el control de Landing lo registra. Los demás totales tienen que coincidir |
 | En Windows: `Python worker failed to connect back` o falta `winutils.exe` | Usar WSL2 (paso 1) |
 
 
