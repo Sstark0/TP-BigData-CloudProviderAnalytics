@@ -1,0 +1,259 @@
+{
+  "silver": {
+    "run_id": "20261128T061049Z-522abd50",
+    "counts": {
+      "bronze_facturas": 240,
+      "silver_facturas": 240,
+      "registro_calidad": 473,
+      "calidad.corregido": 297,
+      "calidad.marcado": 176,
+      "calidad.subtotal_negative": 13,
+      "calidad.fx_usd_rate_not_1": 160,
+      "calidad.tax_sign_inconsistent": 13,
+      "calidad.credits_null": 137,
+      "calidad.org_currency_changes": 150,
+      "rechazados": 0,
+      "silver_facturas_distintas": 240,
+      "silver.credits_imputed": 137,
+      "silver.fx_usd_rate_forced": 160,
+      "silver.subtotal_negative": 13,
+      "silver.tax_sign_inconsistent": 13,
+      "silver.org_currency_changes": 150
+    },
+    "balances": [
+      {
+        "check": "bronze_facturas = silver_facturas + rechazados",
+        "left": 240,
+        "right": 240,
+        "ok": true
+      },
+      {
+        "check": "silver_facturas = silver_facturas_distintas",
+        "left": 240,
+        "right": 240,
+        "ok": true
+      },
+      {
+        "check": "calidad.credits_null = silver.credits_imputed",
+        "left": 137,
+        "right": 137,
+        "ok": true
+      },
+      {
+        "check": "calidad.fx_usd_rate_not_1 = silver.fx_usd_rate_forced",
+        "left": 160,
+        "right": 160,
+        "ok": true
+      },
+      {
+        "check": "calidad.subtotal_negative = silver.subtotal_negative",
+        "left": 13,
+        "right": 13,
+        "ok": true
+      },
+      {
+        "check": "calidad.tax_sign_inconsistent = silver.tax_sign_inconsistent",
+        "left": 13,
+        "right": 13,
+        "ok": true
+      },
+      {
+        "check": "calidad.org_currency_changes = silver.org_currency_changes",
+        "left": 150,
+        "right": 150,
+        "ok": true
+      }
+    ]
+  },
+  "gold": {
+    "run_id": "20261128T061105Z-5f0c45d6",
+    "counts": {
+      "silver_facturas": 240,
+      "gold_filas": 240,
+      "gold_claves_distintas": 240,
+      "gold_facturas": 240,
+      "gold_sin_organizacion": 0,
+      "silver.revenue_usd_centavos": 16429306,
+      "gold.revenue_usd_centavos": 16429306,
+      "silver.credits_usd_centavos": 164349,
+      "gold.credits_usd_centavos": 164349,
+      "silver.taxes_usd_centavos": 3221823,
+      "gold.taxes_usd_centavos": 3221823
+    },
+    "balances": [
+      {
+        "check": "gold_filas = gold_claves_distintas",
+        "left": 240,
+        "right": 240,
+        "ok": true
+      },
+      {
+        "check": "silver_facturas = gold_facturas",
+        "left": 240,
+        "right": 240,
+        "ok": true
+      },
+      {
+        "check": "silver.revenue_usd_centavos = gold.revenue_usd_centavos",
+        "left": 16429306,
+        "right": 16429306,
+        "ok": true
+      },
+      {
+        "check": "silver.credits_usd_centavos = gold.credits_usd_centavos",
+        "left": 164349,
+        "right": 164349,
+        "ok": true
+      },
+      {
+        "check": "silver.taxes_usd_centavos = gold.taxes_usd_centavos",
+        "left": 3221823,
+        "right": 3221823,
+        "ok": true
+      }
+    ]
+  },
+  "politica_fx": "B: tasa informada para ARS y EUR; 1 para USD (D-08)",
+  "impacto_politicas_fx_usd": {
+    "A_tasa_informada": "164184.90",
+    "B_tasa_informada_usd_1 (aplicada)": "164293.06",
+    "C_sin_conversion": "211294.58"
+  },
+  "reglas_de_calidad": {
+    "credits_null / corregido": 137,
+    "fx_usd_rate_not_1 / corregido": 160,
+    "org_currency_changes / marcado": 150,
+    "subtotal_negative / marcado": 13,
+    "tax_sign_inconsistent / marcado": 13
+  },
+  "revenue_por_moneda": [
+    {
+      "currency": "ARS",
+      "facturas": 51,
+      "revenue_moneda_original": "50292.74",
+      "revenue_usd": "75.74"
+    },
+    {
+      "currency": "EUR",
+      "facturas": 29,
+      "revenue_moneda_original": "28750.42",
+      "revenue_usd": "31965.90"
+    },
+    {
+      "currency": "USD",
+      "facturas": 160,
+      "revenue_moneda_original": "132251.42",
+      "revenue_usd": "132251.42"
+    }
+  ],
+  "revenue_por_mes_usd": [
+    {
+      "month": "2025-06-01",
+      "revenue_usd": "60492.83",
+      "organizaciones": 80
+    },
+    {
+      "month": "2025-07-01",
+      "revenue_usd": "54037.58",
+      "organizaciones": 80
+    },
+    {
+      "month": "2025-08-01",
+      "revenue_usd": "49762.65",
+      "organizaciones": 80
+    }
+  ],
+  "tabla": {
+    "path": "gold/revenue_by_org_month",
+    "parquet_files": 1,
+    "bytes": 17426
+  },
+  "esquema": [
+    "org_id: string",
+    "month: date",
+    "invoices: bigint",
+    "currency: string",
+    "fx_reported: decimal(12,6)",
+    "fx_applied: decimal(12,6)",
+    "subtotal_usd: decimal(18,6)",
+    "credits_usd: decimal(18,6)",
+    "taxes_usd: decimal(18,6)",
+    "revenue_usd: decimal(18,6)",
+    "revenue_usd_no_fx: decimal(18,6)",
+    "credits_imputed: boolean",
+    "fx_usd_rate_forced: boolean",
+    "subtotal_negative: boolean",
+    "tax_sign_inconsistent: boolean",
+    "org_currency_changes: boolean",
+    "org_name: string",
+    "plan_tier: string",
+    "industry: string",
+    "gold_processed_ts: timestamp",
+    "gold_run_id: string"
+  ],
+  "muestra": [
+    {
+      "org_id": "org_d14ve92m",
+      "month": "2025-07-01",
+      "invoices": 1,
+      "currency": "EUR",
+      "fx_reported": "1.174820",
+      "fx_applied": "1.174820",
+      "subtotal_usd": "2628.530520",
+      "credits_usd": "25.423105",
+      "taxes_usd": "551.989177",
+      "revenue_usd": "3155.096592",
+      "revenue_usd_no_fx": "2685.600000",
+      "credits_imputed": false,
+      "fx_usd_rate_forced": false,
+      "subtotal_negative": false,
+      "tax_sign_inconsistent": false,
+      "org_currency_changes": true,
+      "org_name": "Vertex Cloud 69",
+      "plan_tier": "pro",
+      "industry": "Education"
+    },
+    {
+      "org_id": "org_5lxo6qji",
+      "month": "2025-06-01",
+      "invoices": 1,
+      "currency": "USD",
+      "fx_reported": "1.086280",
+      "fx_applied": "1.000000",
+      "subtotal_usd": "2037.640000",
+      "credits_usd": "0.000000",
+      "taxes_usd": "427.900000",
+      "revenue_usd": "2465.540000",
+      "revenue_usd_no_fx": "2465.540000",
+      "credits_imputed": true,
+      "fx_usd_rate_forced": true,
+      "subtotal_negative": false,
+      "tax_sign_inconsistent": false,
+      "org_currency_changes": true,
+      "org_name": "Omega Labs 9",
+      "plan_tier": "free",
+      "industry": "Healthcare"
+    },
+    {
+      "org_id": "org_pbhsahxt",
+      "month": "2025-08-01",
+      "invoices": 1,
+      "currency": "USD",
+      "fx_reported": "1.032820",
+      "fx_applied": "1.000000",
+      "subtotal_usd": "2048.950000",
+      "credits_usd": "25.930000",
+      "taxes_usd": "430.280000",
+      "revenue_usd": "2453.300000",
+      "revenue_usd_no_fx": "2453.300000",
+      "credits_imputed": false,
+      "fx_usd_rate_forced": true,
+      "subtotal_negative": false,
+      "tax_sign_inconsistent": false,
+      "org_currency_changes": true,
+      "org_name": "Nova Tech 1",
+      "plan_tier": "standard",
+      "industry": "Education"
+    }
+  ]
+}

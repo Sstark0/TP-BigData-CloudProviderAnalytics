@@ -19,7 +19,7 @@ Limpieza y reinicio (--clean)
     elimina las que ya no están en Gold (D-17).
 
 Registro de la ejecución
-    evidence/entrega2/e2_12_pipeline_run.json: quién ejecutó, en qué entorno, resultado de las pruebas y, por
+    evidence/final/f_pipeline_run.json: quién ejecutó, en qué entorno, resultado de las pruebas y, por
     etapa, duración, estado y los conteos y balances del registro de cada proceso.
     datalake/_runs/pipeline/<run_id>/<etapa>.log: la salida completa de cada etapa (no se versiona).
     datalake/_runs/pipeline/<run_id>/evidence/: la evidencia que escribe cada etapa. Con --actualizar-evidencias
@@ -52,6 +52,7 @@ STAGES = [
     ("silver_enrichment", "run_silver_enrichment.py", [], ["b3_silver_enrichment"], False),
     ("quality_report", "report_quality.py", [], [], False),
     ("gold_finops", "run_gold_finops.py", [], ["g1_gold_finops"], False),
+    ("revenue", "run_revenue.py", [], ["b4_silver_billing", "g4_gold_revenue"], False),
     ("cost_anomalies", "run_cost_anomalies.py", [], ["g3_cost_anomalies"], False),
     ("serving_astra", "run_serving_astra.py", [], ["v1_serving_astra"], True),
 ]
@@ -120,7 +121,7 @@ def main() -> int:
     parser.add_argument("--hasta", choices=names, default=names[-1], help="última etapa a ejecutar")
     parser.add_argument("--sin-serving", action="store_true", help="omitir la carga en AstraDB")
     parser.add_argument("--operador", default=os.getenv("USER", "sin informar"), help="quién ejecuta (para el registro)")
-    parser.add_argument("--evidencia", default="e2_12_pipeline_run.json", help="nombre del archivo de evidencia")
+    parser.add_argument("--evidencia", default="f_pipeline_run.json", help="nombre del archivo de evidencia")
     parser.add_argument("--actualizar-evidencias", action="store_true",
                         help="que cada etapa reescriba su evidencia en evidence/entrega2 (por defecto va a _runs)")
     args = parser.parse_args()
@@ -184,10 +185,10 @@ def finish(record: dict, filename: str, ok: bool, reason: str = None) -> int:
     record["estado"] = "ok" if ok else "error"
     if reason:
         record["motivo"] = reason
-    out = EVIDENCE_DIR / "entrega2"
+    out = EVIDENCE_DIR / "final"                       # la evidencia de la entrega 2 queda congelada en evidence/entrega2
     out.mkdir(parents=True, exist_ok=True)
     (out / filename).write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"pipeline {record['estado']}" + (f": {reason}" if reason else "") + f" · evidencia: evidence/entrega2/{filename}")
+    print(f"pipeline {record['estado']}" + (f": {reason}" if reason else "") + f" · evidencia: evidence/final/{filename}")
     return 0 if ok else 1
 
 
