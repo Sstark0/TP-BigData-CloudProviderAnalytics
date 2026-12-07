@@ -1,8 +1,8 @@
-# Catálogo de datos (diccionario preliminar)
+# Catálogo de datos
 
-**Generado:** 2026-11-30T01:55:43Z con `python scripts/build_catalog.py` · **No editar a mano:** las descripciones están en `src/common/catalog.py` y las cifras salen del lago.
+**Generado:** 2026-11-30T17:28:55Z con `python scripts/build_catalog.py` · **No editar a mano:** las descripciones están en `src/common/catalog.py` y las cifras salen del lago.
 
-Clasificación: **interna** (operativo, sin datos personales ni financieros por cliente) · **confidencial** (información comercial o financiera de clientes) · **personal** (identifica a una persona). Responsables: roles de `docs/entrega2/plan_trabajo.md` §1. Gobierno: [`gobierno.md`](../entrega2/gobierno.md).
+Clasificación: **interna** (operativo, sin datos personales ni financieros por cliente) · **confidencial** (información comercial o financiera de clientes) · **personal** (identifica a una persona). Responsables: roles de [`plan_trabajo.md`](plan_trabajo.md) §1. Gobierno: [`gobierno.md`](gobierno.md).
 
 ## Resumen
 

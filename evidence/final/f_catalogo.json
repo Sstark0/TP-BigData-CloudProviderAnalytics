@@ -1,5 +1,5 @@
 {
-  "generado_utc": "2026-11-30T01:55:43Z",
+  "generado_utc": "2026-11-30T17:28:55Z",
   "tablas": 33,
   "columnas": 448,
   "columnas_sin_descripcion": [],
@@ -62,7 +62,7 @@
       "grain": "Usuario",
       "rows": 800,
       "files": 1,
-      "bytes": 24486,
+      "bytes": 24485,
       "partition": "ingest_date",
       "classification": "personal",
       "owner": "Batch y calidad"
@@ -73,7 +73,7 @@
       "grain": "Recurso",
       "rows": 400,
       "files": 1,
-      "bytes": 12328,
+      "bytes": 12327,
       "partition": "ingest_date",
       "classification": "interna",
       "owner": "Batch y calidad"
@@ -128,7 +128,7 @@
       "grain": "Evento (tal como llegó)",
       "rows": 43200,
       "files": 120,
-      "bytes": 3063627,
+      "bytes": 3063633,
       "partition": "ingest_date / batch_id",
       "classification": "confidencial",
       "owner": "Streaming"
@@ -139,7 +139,7 @@
       "grain": "Evento a tiempo",
       "rows": 1428,
       "files": 120,
-      "bytes": 743565,
+      "bytes": 743566,
       "partition": "—",
       "classification": "confidencial",
       "owner": "Streaming"
@@ -150,7 +150,7 @@
       "grain": "Evento único",
       "rows": 43200,
       "files": 60,
-      "bytes": 2672027,
+      "bytes": 2672156,
       "partition": "event_date",
       "classification": "confidencial",
       "owner": "Streaming"
@@ -271,7 +271,7 @@
       "grain": "Ticket",
       "rows": 1000,
       "files": 1,
-      "bytes": 22559,
+      "bytes": 22558,
       "partition": "—",
       "classification": "confidencial",
       "owner": "Batch y calidad"
@@ -348,7 +348,7 @@
       "grain": "Organización × día × servicio",
       "rows": 11050,
       "files": 60,
-      "bytes": 1132142,
+      "bytes": 1132203,
       "partition": "usage_date",
       "classification": "confidencial",
       "owner": "Batch y calidad"
