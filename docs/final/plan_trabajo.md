@@ -1,6 +1,6 @@
 # Plan de trabajo · Entrega final
 
-**Versión:** 1.0 · **Fecha:** 28/11/2026 · **Entrega:** lunes 07/12/2026, 21:30 · **Congelamiento de alcance:** viernes 04/12
+**Versión:** 1.1 · **Fecha:** 28/11/2026 · **Seguimiento actualizado:** 05/12/2026 · **Entrega:** lunes 07/12/2026, 21:30 · **Congelamiento de alcance:** viernes 04/12
 
 Parte del backlog de la entrega 2 ([`docs/entrega2/backlog.md`](../entrega2/backlog.md)) y de las correcciones de
 [`plan_correcciones.md`](plan_correcciones.md). 
@@ -76,19 +76,19 @@ integrante en toda la final, más su parte de la presentación y el ensayo.
 
 Se actualiza al abrir y al integrar cada PR. Estado: Pendiente · En curso · En revisión · Hecho.
 
-| ID | Aprobó | Estado | Horas reales | Fecha de cierre | PR |
-|---|---|---|---:|---|---|
-| F-02a | Stephanie (pendiente) | En revisión | | | |
-| F-01 | Gianluca (pendiente) | En revisión | | | |
-| F-02b | Tomas | Pendiente | | | |
-| F-02c | Agustín | Pendiente | | | |
-| F-03 | Tomas | Pendiente | | | |
-| F-06 | Stephanie | Pendiente | | | |
-| F-07 | Gianluca | Pendiente | | | |
-| F-07b| Antonio | Pendiente | | | |
-| F-05 | Gianluca | Pendiente | | | |
-| F-09 | Todos | Pendiente | | | |
-| F-10 | Gianluca | Pendiente | | | |
+| ID | Estado | Horas reales | Fecha de cierre | PR |
+|---|---|---:|---|---|
+| F-02a | Integrado | | 07/12 | #3 |
+| F-01 | Integrado | | 07/12 | #4 |
+| F-02b | Integrado | | 07/12 | #5 |
+| F-02c | Integrado | | 07/12 | #6 |
+| F-03 | Integrado | | 07/12 | #7 |
+| F-06 | Integrado | | 07/12 | #8 |
+| F-07 | Integrado | | 07/12 | #9 |
+| F-05 | Integrado | | 07/12 | #10 y el PR de cierre (`f/05b-cierre`) |
+| F-09 | Hecho: presentación y video publicados; ensayo de la demo del 05/12 | | 07/12 | |
+| F-10 | Entrega del 07/12 | | 07/12 | |
+
 
 ## 6. Riesgos
 

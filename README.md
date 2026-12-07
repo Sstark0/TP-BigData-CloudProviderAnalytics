@@ -6,6 +6,8 @@ Pipeline de datos para un proveedor de nube. Ingesta datos en batch y en streami
 Data Lake en Parquet (Landing → Bronze → Silver → Gold) y publica marts para **FinOps, Soporte y Producto/Usage**
 en Cassandra/AstraDB.
 
+**Entrega final:** [presentación ejecutiva](docs/final/presentacion_ejecutiva.pdf) · [video explicativo](https://drive.google.com/file/d/1LWCN4W_zvZjKgH_La3m-JJNqOHvvLyDQ/view?usp=sharing) · [guía para revisar la entrega](LEER_PRIMERO_ENTREGA.txt)
+
 ## Integrantes
 
 - Stephanie Amairany Castillo Avendaño
@@ -20,7 +22,7 @@ en Cassandra/AstraDB.
 |---|---|---|
 | Entrega 1 · 05/10/2026 | Diseño y fundación de datos | Entregada (diseño v1.1 y exploración) |
 | Entrega 2 · 16/11/2026 18:30 | Implementación técnica end-to-end mínima | Entregada: pipeline completo de Landing a AstraDB |
-| Final · 07/12/2026 21:30 | MVP integrado y defensa | ⬜ |
+| Final · 07/12/2026 21:30 | MVP integrado y defensa | MVP integrado de punta a punta: cinco marts de Gold, cinco consultas en AstraDB, modo demo y defensa con los cinco integrantes |
 
 Correcciones de la entrega 1 y plan de la entrega 2: [`docs/entrega2/`](docs/entrega2/). Correcciones de la entrega 2
 y plan de la final: [`docs/final/`](docs/final/).
@@ -40,6 +42,16 @@ El detalle está en [`docs/final/arquitectura_final.md`](docs/final/arquitectura
 
 Para saber dónde se demuestra cada requisito de la consigna, ver
 [`docs/final/matriz_requisitos.md`](docs/final/matriz_requisitos.md).
+
+## Limitaciones
+
+Lo que este MVP no resuelve, con su impacto y su próximo paso, está en
+[`arquitectura_final.md` §9](docs/final/arquitectura_final.md#9-limitaciones-y-próximos-pasos). En resumen:
+- **Escala:** corre en una sola máquina (`local[*]`), probado con 43.200 eventos. El código no depende del modo local.
+- **Latencia:** no se midió la latencia de punta a punta; el orden de llegada de los eventos es simulado (D-28).
+- **Supuestos de datos:** el costo de GenAI es estimado (no hay tarifa) y el revenue en USD depende de la política B de tipo de cambio (D-08).
+- **Operación:** no hay alertas automáticas y el token de AstraDB tiene permiso de escritura.
+- **Deuda técnica:** cada corrida recalcula Silver y Gold completos; las anomalías están en Gold pero no se sirven en Cassandra; un campo nuevo de una versión 3 de los eventos se ignoraría sin aviso ([`evolucion_esquema.md` §4](docs/final/evolucion_esquema.md#4-si-llegara-una-versión-3)).
 
 ## Quickstart
 
@@ -149,13 +161,14 @@ si cambia una capa hay que volver a correr las siguientes. Para eso está `run_p
 ### Modo demo y plan B
 
 ```bash
-python scripts/run_pipeline.py --muestra --clean      # unos 6 minutos, sin tocar el lago completo
+python scripts/run_pipeline.py --muestra --clean      # unos 5 minutos, sin tocar el lago completo
 python scripts/run_queries_offline.py                  # las cinco consultas sin AstraDB, comparadas con Cassandra
 ```
 
 El modo demo usa la muestra de `data/sample/` (20 filas por CSV y un archivo de eventos). Nunca carga AstraDB, porque
 la carga reemplazaría en Cassandra los datos completos por los de la muestra. Qué mostrar si falla AstraDB, la conexión
-o la máquina está en [`docs/final/plan_b_demo.md`](docs/final/plan_b_demo.md).
+o la máquina está en [`docs/final/plan_b_demo.md`](docs/final/plan_b_demo.md); el guion de la demo, con los tiempos de
+cada etapa, en [`docs/final/guion_demo.md`](docs/final/guion_demo.md).
 
 ### Limpieza y reinicio
 
@@ -180,26 +193,27 @@ o la máquina está en [`docs/final/plan_b_demo.md`](docs/final/plan_b_demo.md).
 ```
 .
 ├── README.md              ← este archivo
-├── DECISIONS.md           ← decisiones técnicas (D-01 … D-19), alternativas y trade-offs
+├── DECISIONS.md           ← decisiones técnicas (D-01 … D-28), alternativas y trade-offs
 ├── requirements.txt       ← dependencias de Python (Python 3.11)
 ├── config/                ← configuración de ejemplo (.env.example), sin credenciales
 ├── cql/                   ← esquema y consultas de Cassandra/AstraDB
-├── data/                  ← cómo obtener el dataset + muestra chica versionada
+├── data/                  ← cómo obtener el dataset + muestra chica versionada (data/sample/, la del modo demo)
 ├── datalake/              ← zonas del lago; los datos NO se versionan
 │   ├── landing/           ←   datos originales, inmutables
-│   └── bronze/ silver/ gold/ quarantine/ _checkpoints/ _runs/
-├── docs/                  ← diseño (entrega 1), correcciones y plan (entrega 2), diagramas
+│   ├── bronze/ silver/ gold/ quarantine/ _checkpoints/ _runs/
+│   └── _muestra/          ←   lago aparte del modo demo (--muestra)
+├── docs/                  ← diseño (entrega 1), entrega 2, entrega final (arquitectura, catálogo, gobierno, defensa) y diagramas
 ├── notebooks/             ← exploración (01_exploracion_fuentes.ipynb)
-├── scripts/               ← un script por etapa + run_pipeline.py
+├── scripts/               ← un script por etapa, run_pipeline.py, idempotencia, catálogo, linaje y plan B
 ├── src/
-│   ├── common/            ←   rutas, sesión Spark, esquemas, lectura, registro de ejecuciones
-│   ├── batch/             ←   Bronze batch, Silver de eventos, maestros y features
+│   ├── common/            ←   rutas, sesión Spark, esquemas, lectura, normalización, huellas, catálogo y registro de ejecuciones
+│   ├── batch/             ←   Bronze batch y Silver de eventos, maestros, facturación, tickets y features
 │   ├── streaming/         ←   S1 (Landing → Bronze) y S2 (Bronze → Silver con watermark)
-│   ├── gold/              ←   mart FinOps, ranking y anomalías
+│   ├── gold/              ←   marts FinOps, facturación, soporte, GenAI, vistas de serving y anomalías
 │   └── serving/           ←   carga y consultas en Cassandra/AstraDB
 ├── tests/                 ← pruebas automáticas (python -m unittest discover -s tests)
-├── infra/                 ← entorno de ejecución (Docker diferido, ver D-01)
-└── evidence/              ← resultados de ejecución por entrega
+├── infra/                 ← entorno de ejecución: Linux/WSL2, sin contenedores (ver D-01)
+└── evidence/              ← resultados de ejecución por entrega (entrega1/, entrega2/, final/)
 ```
 
 ## Entrega 1 · 05/10/2026
@@ -211,24 +225,20 @@ Verificación y cierre: [cambios y validación](evidence/entrega1/VERIFICACION_2
 La entrega 1 era de diseño: la arquitectura era una propuesta y todavía no había pipeline, streaming ni Cassandra.
 La evidencia de esa etapa se conserva con sus fechas.
 
-## Quickstart (entrega 1: exploración de datos)
+## Exploración de datos (entrega 1)
 
-### Google Colab (alternativa por validar)
-No lo probamos en Colab, solo en local con Python 3.11. Antes de usarlo, verificar que la versión de Python sea compatible con Spark 3.5.
+El notebook de la entrega 1 se puede volver a ejecutar en el mismo entorno del Quickstart.
 
-1. Clonar o descargar este repositorio.
-2. Copiar el dataset del docente dentro de `datalake/landing/` (ver [`data/README.md`](data/README.md)).
-3. Subir la carpeta completa `TP-BigData-CloudProviderAnalytics/` a la raíz de Google Drive (*Mi unidad*). Si está en otro lugar, definir `PROJECT_ROOT` en una celda antes de la preparación.
-4. En Drive, abrir `notebooks/01_exploracion_fuentes.ipynb` con **Google Colaboratory**.
-5. *Entorno de ejecución → Ejecutar todas*. La primera celda pide permiso para conectar Drive e instala PySpark.
+**Google Colab queda fuera de alcance** (PF-03, D-01). La consigna pide Colab o un entorno equivalente validado, y el
+equivalente validado es Linux o WSL2 con Python 3.11 y Java 17: ahí corrieron el pipeline completo, las pruebas, la
+idempotencia y el modo demo. El notebook conserva la celda de preparación para Drive, pero nunca se probó en Colab.
 
-### Local (entorno validado)
-Requisitos: **Python 3.11** (evitar Python3.14 con Spark3.5), **Java 11 o 17** (Spark corre sobre Java; no se instala con pip) y PySpark 3.5.x.
+Requisitos: **Python 3.11** (evitar Python 3.14 con Spark 3.5), **Java 17** (Spark corre sobre Java; no se instala con pip) y PySpark 3.5.x.
 ```bash
 git clone https://github.com/Sstark0/TP-BigData-CloudProviderAnalytics.git
 cd TP-BigData-CloudProviderAnalytics
 python3.11 -m venv .venv
-source .venv/bin/activate             # Windows: .venv\Scripts\activate
+source .venv/bin/activate
 pip install -r requirements.txt
 # Copiar el dataset dentro de datalake/landing/ (ver data/README.md)
 python -m ipykernel install --user --name python3
@@ -253,8 +263,8 @@ Si el dataset está fuera del repo, exportar `LANDING_PATH=/ruta/absoluta/datala
 | Columnas técnicas | `source_file`, `ingest_ts`, `run_id` desde Bronze; `batch_id` en eventos |
 | Ejecuciones | Cada proceso deja su registro en `datalake/_runs/<proceso>/<run_id>.json`, con conteos y balances |
 | Configuración | Variables de entorno (`config/.env.example`); nunca credenciales en el repo |
-| Commits | `tipo(ámbito): mensaje`; tipos: `feat`, `docs`, `chore`, `fix` |
-| Ramas | `main` siempre entregable; `entrega2` integra; un paquete por rama `e2/<paquete>`, revisada antes de integrar |
+| Commits | `tipo(ámbito): mensaje`; tipos: `feat`, `docs`, `test`, `chore`, `fix`. Desde el congelamiento del 04/12, solo `fix(...)` |
+| Ramas | `main` siempre entregable. Entrega 2: `entrega2` integra las ramas `e2/<paquete>`. Final: `final` integra las ramas `f/<paquete>` por PR, y cada paquete tiene asignado un revisor distinto del autor.([`plan_trabajo.md`](docs/final/plan_trabajo.md) §5) |
 
 
 ## Documentación
@@ -264,9 +274,10 @@ Si el dataset está fuera del repo, exportar `LANDING_PATH=/ruta/absoluta/datala
 - Matriz requisito → componente → evidencia: [`matriz_requisitos.md`](docs/final/matriz_requisitos.md).
 - Catálogo de datos: [`catalogo_datos.md`](docs/final/catalogo_datos.md). Gobierno: [`gobierno.md`](docs/final/gobierno.md).
 - Evolución de esquema v1/v2: [`evolucion_esquema.md`](docs/final/evolucion_esquema.md).
-- Demo y plan B: [`plan_b_demo.md`](docs/final/plan_b_demo.md).
-- Correcciones y plan de trabajo: [`plan_correcciones.md`](docs/final/plan_correcciones.md) y [`plan_trabajo.md`](docs/final/plan_trabajo.md). Guías de defensa por paquete: [`defensa/`](docs/final/defensa/).
+- Demo y plan B: [`guion_demo.md`](docs/final/guion_demo.md) (tiempos y quién narra cada etapa) y [`plan_b_demo.md`](docs/final/plan_b_demo.md).
+- Correcciones y plan de trabajo: [`plan_correcciones.md`](docs/final/plan_correcciones.md) y [`plan_trabajo.md`](docs/final/plan_trabajo.md). Guías de defensa por paquete y quién defiende cada uno: [`defensa/`](docs/final/defensa/README.md).
 - Evidencia: [`evidence/final/`](evidence/final/), con un JSON por paquete y las capturas de las cinco consultas en AstraDB.
+- Presentación ejecutiva: [`presentacion_ejecutiva.pdf`](docs/final/presentacion_ejecutiva.pdf). Video explicativo: [enlace](https://drive.google.com/file/d/1LWCN4W_zvZjKgH_La3m-JJNqOHvvLyDQ/view?usp=sharing).
 
 **Registro de decisiones** (D-01 a D-28): [`DECISIONS.md`](DECISIONS.md).
 
@@ -280,7 +291,7 @@ Si el dataset está fuera del repo, exportar `LANDING_PATH=/ruta/absoluta/datala
 - 02/10: runner y notebook ejecutado, según evidencia versionada.
 - 04/10: las 19 celdas funcionales se ejecutaron en orden con Spark en un proceso Python directo; el runner Jupyter quedó bloqueado al iniciar kernel por restricciones de puertos/ZeroMQ del entorno usado.
 - 05/10: correcciones y pruebas de regresión documentadas en [verificación del 05/10](evidence/entrega1/VERIFICACION_2026-10-05.md).
-- Colab: sin probar.
+- Colab: no se validó y queda fuera de alcance (PF-03, D-01).
 
 Para reproducir los números documentados hay que usar el dataset completo. La muestra de `data/sample/` sirve para probar que corre (tiene un solo JSONL), pero no mantiene las relaciones entre tablas ni da los mismos totales. Los percentiles aproximados pueden variar un poco entre corridas. Más detalle en `evidence/entrega1/VERIFICACION_2026-10-04.txt`.
 
