@@ -1,0 +1,410 @@
+{
+  "silver": {
+    "run_id": "20261129T160152Z-75beeb94",
+    "counts": {
+      "bronze_tickets": 1000,
+      "silver_tickets": 1000,
+      "registro_calidad": 212,
+      "calidad.corregido": 40,
+      "calidad.marcado": 172,
+      "calidad.csat_without_resolution": 172,
+      "calidad.csat_out_of_range": 40,
+      "rechazados": 0,
+      "silver_tickets_distintos": 1000,
+      "silver.csat_out_of_range": 40,
+      "silver.csat_without_resolution": 172
+    },
+    "balances": [
+      {
+        "check": "bronze_tickets = silver_tickets + rechazados",
+        "left": 1000,
+        "right": 1000,
+        "ok": true
+      },
+      {
+        "check": "silver_tickets = silver_tickets_distintos",
+        "left": 1000,
+        "right": 1000,
+        "ok": true
+      },
+      {
+        "check": "calidad.csat_out_of_range = silver.csat_out_of_range",
+        "left": 40,
+        "right": 40,
+        "ok": true
+      },
+      {
+        "check": "calidad.csat_without_resolution = silver.csat_without_resolution",
+        "left": 172,
+        "right": 172,
+        "ok": true
+      }
+    ]
+  },
+  "gold": {
+    "run_id": "20261129T160205Z-bc873eb8",
+    "counts": {
+      "silver_tickets": 1000,
+      "silver_sla_breached": 95,
+      "silver_csat_validos": 706,
+      "gold_filas": 984,
+      "gold_claves_distintas": 984,
+      "gold_tickets": 1000,
+      "gold_sla_breached": 95,
+      "gold_csat_respuestas": 706,
+      "gold_sin_organizacion": 0
+    },
+    "balances": [
+      {
+        "check": "gold_filas = gold_claves_distintas",
+        "left": 984,
+        "right": 984,
+        "ok": true
+      },
+      {
+        "check": "silver_tickets = gold_tickets",
+        "left": 1000,
+        "right": 1000,
+        "ok": true
+      },
+      {
+        "check": "silver_sla_breached = gold_sla_breached",
+        "left": 95,
+        "right": 95,
+        "ok": true
+      },
+      {
+        "check": "silver_csat_validos = gold_csat_respuestas",
+        "left": 706,
+        "right": 706,
+        "ok": true
+      }
+    ]
+  },
+  "reglas_de_calidad": {
+    "csat_out_of_range / corregido": 40,
+    "csat_without_resolution / marcado": 172
+  },
+  "por_severidad": [
+    {
+      "severity": "critical",
+      "tickets": 56,
+      "sla_breach_rate": 0.0357,
+      "csat_avg": 3.25,
+      "csat_respuestas": 36
+    },
+    {
+      "severity": "high",
+      "tickets": 204,
+      "sla_breach_rate": 0.098,
+      "csat_avg": 3.172,
+      "csat_respuestas": 145
+    },
+    {
+      "severity": "low",
+      "tickets": 412,
+      "sla_breach_rate": 0.0874,
+      "csat_avg": 3.362,
+      "csat_respuestas": 293
+    },
+    {
+      "severity": "medium",
+      "tickets": 328,
+      "sla_breach_rate": 0.1128,
+      "csat_avg": 3.129,
+      "csat_respuestas": 232
+    }
+  ],
+  "consulta3_referencia_ultimos_30_dias": {
+    "ultimo_dia": "2025-08-31",
+    "filas": [
+      {
+        "ticket_date": "2025-08-02",
+        "critical_tickets": 1,
+        "tickets": 6,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.1667
+      },
+      {
+        "ticket_date": "2025-08-03",
+        "critical_tickets": 0,
+        "tickets": 12,
+        "sla_breached": 0,
+        "sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-04",
+        "critical_tickets": 2,
+        "tickets": 9,
+        "sla_breached": 0,
+        "sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-05",
+        "critical_tickets": 1,
+        "tickets": 10,
+        "sla_breached": 0,
+        "sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-06",
+        "critical_tickets": 0,
+        "tickets": 2,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.5
+      },
+      {
+        "ticket_date": "2025-08-07",
+        "critical_tickets": 0,
+        "tickets": 7,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.1429
+      },
+      {
+        "ticket_date": "2025-08-08",
+        "critical_tickets": 1,
+        "tickets": 8,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.125
+      },
+      {
+        "ticket_date": "2025-08-09",
+        "critical_tickets": 1,
+        "tickets": 8,
+        "sla_breached": 2,
+        "sla_breach_rate": 0.25
+      },
+      {
+        "ticket_date": "2025-08-10",
+        "critical_tickets": 0,
+        "tickets": 9,
+        "sla_breached": 2,
+        "sla_breach_rate": 0.2222
+      },
+      {
+        "ticket_date": "2025-08-11",
+        "critical_tickets": 1,
+        "tickets": 12,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.0833
+      },
+      {
+        "ticket_date": "2025-08-12",
+        "critical_tickets": 1,
+        "tickets": 8,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.125
+      },
+      {
+        "ticket_date": "2025-08-13",
+        "critical_tickets": 0,
+        "tickets": 10,
+        "sla_breached": 2,
+        "sla_breach_rate": 0.2
+      },
+      {
+        "ticket_date": "2025-08-14",
+        "critical_tickets": 0,
+        "tickets": 9,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.1111
+      },
+      {
+        "ticket_date": "2025-08-15",
+        "critical_tickets": 1,
+        "tickets": 11,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.0909
+      },
+      {
+        "ticket_date": "2025-08-16",
+        "critical_tickets": 0,
+        "tickets": 7,
+        "sla_breached": 0,
+        "sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-17",
+        "critical_tickets": 1,
+        "tickets": 6,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.1667
+      },
+      {
+        "ticket_date": "2025-08-18",
+        "critical_tickets": 0,
+        "tickets": 8,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.125
+      },
+      {
+        "ticket_date": "2025-08-19",
+        "critical_tickets": 0,
+        "tickets": 8,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.125
+      },
+      {
+        "ticket_date": "2025-08-20",
+        "critical_tickets": 2,
+        "tickets": 7,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.1429
+      },
+      {
+        "ticket_date": "2025-08-21",
+        "critical_tickets": 0,
+        "tickets": 10,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.1
+      },
+      {
+        "ticket_date": "2025-08-22",
+        "critical_tickets": 0,
+        "tickets": 4,
+        "sla_breached": 0,
+        "sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-23",
+        "critical_tickets": 1,
+        "tickets": 9,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.1111
+      },
+      {
+        "ticket_date": "2025-08-24",
+        "critical_tickets": 1,
+        "tickets": 9,
+        "sla_breached": 2,
+        "sla_breach_rate": 0.2222
+      },
+      {
+        "ticket_date": "2025-08-25",
+        "critical_tickets": 0,
+        "tickets": 11,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.0909
+      },
+      {
+        "ticket_date": "2025-08-26",
+        "critical_tickets": 0,
+        "tickets": 11,
+        "sla_breached": 0,
+        "sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-27",
+        "critical_tickets": 1,
+        "tickets": 5,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.2
+      },
+      {
+        "ticket_date": "2025-08-28",
+        "critical_tickets": 1,
+        "tickets": 8,
+        "sla_breached": 0,
+        "sla_breach_rate": 0.0
+      },
+      {
+        "ticket_date": "2025-08-29",
+        "critical_tickets": 0,
+        "tickets": 5,
+        "sla_breached": 3,
+        "sla_breach_rate": 0.6
+      },
+      {
+        "ticket_date": "2025-08-30",
+        "critical_tickets": 0,
+        "tickets": 8,
+        "sla_breached": 1,
+        "sla_breach_rate": 0.125
+      },
+      {
+        "ticket_date": "2025-08-31",
+        "critical_tickets": 1,
+        "tickets": 9,
+        "sla_breached": 2,
+        "sla_breach_rate": 0.2222
+      }
+    ]
+  },
+  "tabla": {
+    "path": "gold/tickets_by_org_date",
+    "parquet_files": 1,
+    "bytes": 13503
+  },
+  "esquema": [
+    "org_id: string",
+    "ticket_date: date",
+    "severity: string",
+    "tickets: bigint",
+    "tickets_resolved: bigint",
+    "tickets_open: bigint",
+    "tickets_sla_breached: bigint",
+    "sla_breach_rate: double",
+    "csat_avg: double",
+    "csat_responses: bigint",
+    "avg_resolution_days: double",
+    "csat_excluded: bigint",
+    "csat_open_responses: bigint",
+    "org_name: string",
+    "plan_tier: string",
+    "gold_processed_ts: timestamp",
+    "gold_run_id: string"
+  ],
+  "muestra": [
+    {
+      "org_id": "org_pac56t4u",
+      "ticket_date": "2025-08-31",
+      "severity": "critical",
+      "tickets": 1,
+      "tickets_resolved": 1,
+      "tickets_open": 0,
+      "tickets_sla_breached": 0,
+      "sla_breach_rate": 0.0,
+      "csat_avg": null,
+      "csat_responses": 0,
+      "avg_resolution_days": 7.0,
+      "csat_excluded": 0,
+      "csat_open_responses": 0,
+      "org_name": "Gamma Cloud 37",
+      "plan_tier": "enterprise"
+    },
+    {
+      "org_id": "org_ofqewaou",
+      "ticket_date": "2025-08-28",
+      "severity": "critical",
+      "tickets": 1,
+      "tickets_resolved": 1,
+      "tickets_open": 0,
+      "tickets_sla_breached": 0,
+      "sla_breach_rate": 0.0,
+      "csat_avg": 3.0,
+      "csat_responses": 1,
+      "avg_resolution_days": 7.0,
+      "csat_excluded": 0,
+      "csat_open_responses": 0,
+      "org_name": "Nimbus Tech 62",
+      "plan_tier": "pro"
+    },
+    {
+      "org_id": "org_jxepq85j",
+      "ticket_date": "2025-08-27",
+      "severity": "critical",
+      "tickets": 1,
+      "tickets_resolved": 1,
+      "tickets_open": 0,
+      "tickets_sla_breached": 0,
+      "sla_breach_rate": 0.0,
+      "csat_avg": 4.0,
+      "csat_responses": 1,
+      "avg_resolution_days": 2.0,
+      "csat_excluded": 0,
+      "csat_open_responses": 0,
+      "org_name": "Alpha Cloud 13",
+      "plan_tier": "free"
+    }
+  ]
+}
