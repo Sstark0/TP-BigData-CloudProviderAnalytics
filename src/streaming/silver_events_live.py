@@ -27,6 +27,7 @@ S2 · Camino operativo (streaming) de Silver de eventos: watermark + deduplicaci
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
+from src.common.normalize import code
 from src.common.runlog import get_logger
 from src.common.schemas import BRONZE_EVENTS_SCHEMA
 
@@ -40,7 +41,8 @@ def live_events(bronze_stream: DataFrame, watermark: str) -> DataFrame:
             .where(F.col("event_id").isNotNull())
             .withWatermark("event_ts", watermark)
             .dropDuplicatesWithinWatermark(["event_id"])
-            .select("event_id", "event_ts", "event_date", "org_id", "resource_id", "service", "region", "metric",
+            .select("event_id", "event_ts", "event_date", "org_id", "resource_id",
+                    code("service").alias("service"), code("region").alias("region"), "metric",
                     "value", "unit", "cost_usd_increment", "schema_version", "carbon_kg", "genai_tokens",
                     "source_file", "arrival_ts", F.col("batch_id").alias("bronze_batch_id"),
                     F.current_timestamp().alias("silver_processed_ts"))

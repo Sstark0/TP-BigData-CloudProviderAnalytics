@@ -50,7 +50,9 @@ class ServingViewsTests(unittest.TestCase):
         rows = self.rows(support_daily_by_scope(self.tickets(), "t"), "ticket_date")
         self.assertEqual(set(rows), {(ALL, D2), (ALL, D1), ("org_1", D2), ("org_2", D2), ("org_2", D1)})
         total = rows[(ALL, D2)]
-        self.assertEqual((total.tickets, total.critical_tickets, total.tickets_sla_breached), (20, 1, 1))
+        self.assertEqual((total.scope, total.ticket_date), (ALL, D2))
+        self.assertEqual((total.tickets, total.critical_tickets, total.tickets_sla_breached,
+                          total.critical_sla_breached), (20, 1, 1, 1))
         self.assertEqual(total.sla_breach_rate, 0.05)          # 1 / 20, no el promedio de 0,5 y 0 de cada org
         self.assertEqual(total.critical_sla_breach_rate, 1.0)
         self.assertEqual(total.scope_name, "Todas las organizaciones")
@@ -67,7 +69,9 @@ class ServingViewsTests(unittest.TestCase):
                                          ("org_2", "Dos", m, 1, Decimal("0.20"), Decimal("0"), Decimal("0.04"),
                                           Decimal("0.24"))], REVENUE)
         total = self.rows(revenue_by_scope_month(df, "t"), "month")[(ALL, m)]
-        self.assertEqual((total.invoices, total.organizations, total.revenue_usd), (2, 2, Decimal("120.340000")))
+        self.assertEqual((total.scope, total.month, total.invoices, total.organizations), (ALL, m, 2, 2))
+        self.assertEqual((total.subtotal_usd, total.credits_usd, total.taxes_usd, total.revenue_usd),
+                         (Decimal("100.30"), Decimal("1.00"), Decimal("21.04"), Decimal("120.34")))
 
     def test_genai_tokens_stay_null_when_nobody_measured_them(self):
         df = self.spark.createDataFrame([("org_1", "Uno", D1, None, Decimal("4"), 2, 0),
@@ -77,6 +81,8 @@ class ServingViewsTests(unittest.TestCase):
         self.assertEqual((rows[(ALL, D1)].genai_tokens, rows[(ALL, D1)].genai_cost_usd, rows[(ALL, D1)].organizations),
                          (None, Decimal("5.000000"), 2))
         self.assertEqual((rows[(ALL, D2)].genai_tokens, rows[(ALL, D2)].tokens_coverage), (300, 1.0))
+        r = rows[(ALL, D1)]
+        self.assertEqual((r.scope, r.usage_date, r.events, r.token_events), (ALL, D1, 3, 0))
 
     def test_build_reconciles_total_and_orgs_with_gold(self):
         with RunLog("t_g7", runs_dir=self.tmp / "_runs") as run:

@@ -49,6 +49,27 @@ class SupportTests(unittest.TestCase):
                          {"ok": None, None: "key_null", "sev": "severity_unknown",
                           "dates": "resolved_before_created", "up": None})        # mayúsculas y espacios se normalizan
 
+    def test_first_failing_rule_is_the_one_recorded(self):
+        checked = apply_rules(self.spark.createDataFrame([tk(None, sev="urgent", created=D5, resolved=D1)], BRONZE))
+        self.assertEqual(checked.collect()[0]._rule, "key_null")                     # el orden de REJECT_RULES
+
+    def test_conformed_ticket_keeps_its_attributes(self):
+        r = self.conformed([tk("a", sev=" HIGH ", sla=True)]).collect()[0]
+        self.assertEqual((r.org_id, r.category, r.severity, r.created_at, r.resolved_at, r.sla_breached),
+                         ("org_1", "billing", "high", D1, D5, True))
+
+    def test_missing_sla_stays_null_and_is_left_out_of_the_rate(self):
+        tickets = self.conformed([tk("a", sla=True), tk("b", sla=None)])
+        self.assertEqual(sorted((r.ticket_id, r.sla_breached) for r in tickets.collect()), [("a", True), ("b", None)])
+        r = tickets_by_org_date(tickets, self.orgs, "t").collect()[0]
+        self.assertEqual((r.tickets, r.tickets_sla_breached, r.sla_breach_rate), (2, 1, 1.0))   # 1 de 1 informado
+
+    def test_csat_of_open_tickets_counts_in_the_average_and_is_reported(self):
+        tickets = self.conformed([tk("a", csat=4.0), tk("b", resolved=None, csat=2.0)])
+        r = tickets_by_org_date(tickets, self.orgs, "t").collect()[0]
+        self.assertEqual((r.org_id, r.severity, r.plan_tier), ("org_1", "high", "pro"))
+        self.assertEqual((r.csat_avg, r.csat_responses, r.csat_open_responses), (3.0, 2, 1))
+
     def test_out_of_range_csat_is_kept_but_left_out_of_the_average(self):
         rows = {r.ticket_id: r for r in self.conformed([tk("zero", csat=0.0), tk("six", csat=6.0), tk("ok", csat=5.0),
                                                          tk("none", csat=None)]).collect()}

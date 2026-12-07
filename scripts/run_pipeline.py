@@ -51,6 +51,7 @@ STAGES = [
     ("silver_events", "run_silver_events.py", [], ["b2_silver_events"], False),
     ("silver_enrichment", "run_silver_enrichment.py", [], ["b3_silver_enrichment"], False),
     ("quality_report", "report_quality.py", [], [], False),
+    ("normalization", "check_normalization.py", [], [], False),
     ("gold_finops", "run_gold_finops.py", [], ["g1_gold_finops"], False),
     ("revenue", "run_revenue.py", [], ["b4_silver_billing", "g4_gold_revenue"], False),
     ("support", "run_support.py", [], ["b5_silver_tickets", "g5_gold_support"], False),

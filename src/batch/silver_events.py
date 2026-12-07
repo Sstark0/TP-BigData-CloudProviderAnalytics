@@ -8,6 +8,7 @@ B2 · Silver canónico de eventos: reconciliación batch desde Bronze completo (
         3.1. `arrival_path = 'a_tiempo'` si el evento salió por el stream (S2)
         3.2. `'tardio'` si el watermark lo descartó y lo recupera esta reconciliación.
       4. Escribe Silver particionado por event_date (fecha del evento, UTC), reemplazando la tabla completa.
+         service y region salen normalizados con src/common/normalize.code (D-26).
 
     D-04: el histórico canónico no sale de la ventana de streaming, sino de Bronze completo. 
     Con 43.200 eventos, recalcular es más simple y más seguro que actualizar particiones sueltas.
@@ -21,6 +22,7 @@ from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 
 from src.common.io import replace_table
+from src.common.normalize import code
 from src.common.runlog import RunLog
 
 PROCESS = "b2_silver_events"
@@ -55,6 +57,7 @@ FIX_RULES = [
 RULES = REJECT_RULES + [(r, c, t) for r, _, c, t in FIX_RULES] + [
     ("event_id_duplicate", "", "copia repetida de un event_id: se conserva la primera llegada")]
 
+CODE_COLUMNS = ("service", "region")         # se normalizan al escribir Silver (D-26)
 SILVER_COLUMNS = ["event_id", "event_ts", "org_id", "resource_id", "service", "region", "metric", "value", "unit",
                   "cost_usd_increment", "schema_version", "carbon_kg", "genai_tokens"]
 
@@ -101,7 +104,7 @@ def apply_fixes(unique: DataFrame) -> DataFrame:
 def to_silver(unique: DataFrame, live_ids: DataFrame, run_id: str) -> DataFrame:
     flagged = unique.join(live_ids.withColumn("_live", F.lit(True)), "event_id", "left")
     return flagged.select(
-        *SILVER_COLUMNS, "unit_inferred", "cost_negative",
+        *[code(c).alias(c) if c in CODE_COLUMNS else c for c in SILVER_COLUMNS], "unit_inferred", "cost_negative",
         F.when(F.col("_live"), "a_tiempo").otherwise("tardio").alias("arrival_path"),
         "source_file", "arrival_ts", F.col("ingest_ts").alias("bronze_ingest_ts"),
         F.col("batch_id").alias("bronze_batch_id"), F.col("_copies").alias("copies_in_bronze"),
