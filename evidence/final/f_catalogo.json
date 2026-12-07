@@ -1,7 +1,7 @@
 {
-  "generado_utc": "2026-11-29T16:03:40Z",
-  "tablas": 26,
-  "columnas": 401,
+  "generado_utc": "2026-11-29T21:34:38Z",
+  "tablas": 27,
+  "columnas": 415,
   "columnas_sin_descripcion": [],
   "por_clasificacion": {
     "interna": [
@@ -29,6 +29,7 @@
       "silver/support_tickets",
       "quarantine/source=support_tickets_silver",
       "gold/tickets_by_org_date",
+      "gold/genai_tokens_by_org_date",
       "gold/cost_anomaly_mart",
       "cassandra/cloud_analytics.org_daily_usage_by_service",
       "cassandra/cloud_analytics.top_services_by_org_14d"
@@ -287,6 +288,17 @@
       "rows": 984,
       "files": 1,
       "bytes": 13503,
+      "partition": "—",
+      "classification": "confidencial",
+      "owner": "Gold y serving"
+    },
+    {
+      "name": "gold/genai_tokens_by_org_date",
+      "layer": "Gold",
+      "grain": "Organización × día",
+      "rows": 1131,
+      "files": 1,
+      "bytes": 17334,
       "partition": "—",
       "classification": "confidencial",
       "owner": "Gold y serving"

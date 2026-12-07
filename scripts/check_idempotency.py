@@ -36,7 +36,7 @@ from src.streaming.bronze_events import Paths, completed_batches, read_bronze_ev
 SILVER_TABLES = ["usage_events", "usage_events_live", "usage_events_enriched", "org_daily_features", "billing_monthly",
                  "support_tickets", "customers_orgs", "resources"]
 GOLD_TABLES = ["org_daily_usage_by_service", "top_services_by_org_14d", "cost_anomaly_mart", "revenue_by_org_month",
-              "tickets_by_org_date"]
+              "tickets_by_org_date", "genai_tokens_by_org_date"]
 CASSANDRA = {"org_daily_usage_by_service": "daily_cost_usd", "top_services_by_org_14d": "cost_usd"}
 
 
