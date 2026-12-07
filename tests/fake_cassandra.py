@@ -58,16 +58,17 @@ class FakeSession:
             return FakeResult()
         table = re.search(r"FROM \w+\.(\w+)", cql).group(1)
         rows = self.state(table)
-        if "DISTINCT org_id" in cql:
-            Row = namedtuple("Row", ["org_id"])
-            return FakeResult(Row(o) for o in sorted({r["org_id"] for r in rows.values()}))
-        org = params[0]
-        mine = [r for r in rows.values() if r["org_id"] == org]
+        part = TABLES[table]["key"][0]
+        if f"DISTINCT {part}" in cql:
+            Row = namedtuple("Row", [part])
+            return FakeResult(Row(o) for o in sorted({r[part] for r in rows.values()}))
+        mine = [r for r in rows.values() if r[part] == params[0]]
         if "COUNT(*)" in cql:
             measure = re.search(r"SUM\((\w+)\)", cql).group(1)
             Row = namedtuple("Row", ["n", "total"])
             from decimal import Decimal
-            return FakeResult([Row(len(mine), sum((Decimal(str(r[measure])) for r in mine), Decimal(0)))])
+            return FakeResult([Row(len(mine), sum((Decimal(str(r[measure])) for r in mine if r[measure] is not None),
+                                                  Decimal(0)))])
         key = TABLES[table]["key"]
         Row = namedtuple("Row", key)
         return FakeResult(Row(*[r[k] for k in key]) for r in mine)

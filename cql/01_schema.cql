@@ -49,3 +49,58 @@ CREATE TABLE IF NOT EXISTS cloud_analytics.top_services_by_org_14d (
     loaded_at        timestamp,
     PRIMARY KEY ((org_id), window_end_date, cost_rank)
 ) WITH CLUSTERING ORDER BY (window_end_date DESC, cost_rank ASC);
+
+-- Consultas 3, 4 y 5 (entrega final, D-25). Las tres tablas siguen el mismo patrón:
+--   Partición = scope: 'all' para el total de organizaciones u org_id para una sola. Cada consulta lee una partición,
+--   y la misma consulta sirve para el total o para una organización cambiando solo el valor de scope.
+--   Clustering = la fecha, DESC: el rango se lee en orden y los días o meses más recientes salen primero.
+--   Las filas llegan agregadas desde Spark (gold/*_by_scope): Cassandra no agrupa entre particiones ni calcula
+--   tasas sobre varias filas.
+
+-- Consulta 3: tickets críticos y tasa de SLA incumplido por día.
+CREATE TABLE IF NOT EXISTS cloud_analytics.support_daily_by_scope (
+    scope                     text,
+    ticket_date               date,
+    scope_name                text,
+    tickets                   int,
+    critical_tickets          int,
+    tickets_sla_breached      int,
+    critical_sla_breached     int,
+    sla_breach_rate           double,
+    critical_sla_breach_rate  double,
+    gold_run_id               text,
+    loaded_at                 timestamp,
+    PRIMARY KEY ((scope), ticket_date)
+) WITH CLUSTERING ORDER BY (ticket_date DESC);
+
+-- Consulta 4: revenue mensual en USD con créditos e impuestos aplicados (política B de FX, D-08).
+CREATE TABLE IF NOT EXISTS cloud_analytics.revenue_by_scope_month (
+    scope          text,
+    month          date,
+    scope_name     text,
+    invoices       int,
+    organizations  int,
+    subtotal_usd   decimal,
+    credits_usd    decimal,
+    taxes_usd      decimal,
+    revenue_usd    decimal,
+    gold_run_id    text,
+    loaded_at      timestamp,
+    PRIMARY KEY ((scope), month)
+) WITH CLUSTERING ORDER BY (month DESC);
+
+-- Consulta 5: tokens y costo estimado de genai por día. genai_tokens es NULL los días sin tokens medidos (D-24).
+CREATE TABLE IF NOT EXISTS cloud_analytics.genai_daily_by_scope (
+    scope            text,
+    usage_date       date,
+    scope_name       text,
+    genai_tokens     bigint,
+    genai_cost_usd   decimal,
+    organizations    int,
+    events           int,
+    token_events     int,
+    tokens_coverage  double,
+    gold_run_id      text,
+    loaded_at        timestamp,
+    PRIMARY KEY ((scope), usage_date)
+) WITH CLUSTERING ORDER BY (usage_date DESC);
